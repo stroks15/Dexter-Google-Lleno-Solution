@@ -5,7 +5,6 @@
 - Premium mensual: $129 MXN/mes.
 - Premium de por vida: $499 MXN pago único.
 - DEXTERH4CK: $30 MXN menos en el primer cobro; para mensual, el webhook mantiene $99 MXN hasta confirmar el primer pago y después cambia las renovaciones a $129 MXN.
-- LIAM-LIZ-FER-H4CK: activa Premium de por vida directamente; una redención por usuario.
 
 ## Variables Vercel
 Configura en cada entorno que utilices: MP_ACCESS_TOKEN (privado), MP_WEBHOOK_SECRET, APP_BASE_URL (HTTPS canónica), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN. No pongas secretos en el frontend ni en GitHub.
