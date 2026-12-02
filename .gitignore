@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca commitear secretos)
+.env
+.env.*
+!.env.example
+
+# Build / Android
+dist/
+build/
+android/app/build/
+*.apk
+*.aab
+
+# Sistema
+.DS_Store
