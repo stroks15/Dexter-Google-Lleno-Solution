@@ -1,5 +1,19 @@
 let supabaseClient=null,session=null,currentJobId=null;
 let sourceConnected=false,destinationConnected=false;
+let heavyCompared=false;
+/* Scopes otorgados por cuenta (los guarda el callback en dexter_google_connections
+   y los expone /api/auth/connections). Las cuentas conectadas antes de esta
+   versión no tienen los permisos nuevos: hay que volver a conectarlas. */
+let connScopes={source:[],destination:[]};
+const SCOPE_DRIVE="https://www.googleapis.com/auth/drive.readonly",SCOPE_PHOTOS="https://www.googleapis.com/auth/photoslibrary.readonly";
+const hasScope=(role,s)=>(connScopes[role]||[]).includes(s);
+const canCompareDrive=()=>sourceConnected&&destinationConnected&&hasScope("destination",SCOPE_DRIVE);
+const canComparePhotos=()=>sourceConnected&&destinationConnected&&hasScope("source",SCOPE_PHOTOS)&&hasScope("destination",SCOPE_PHOTOS);
+function updatePesadosHints(){
+ const missing=(sourceConnected&&!hasScope("source",SCOPE_PHOTOS))||(destinationConnected&&!hasScope("destination",SCOPE_DRIVE))||(destinationConnected&&!hasScope("destination",SCOPE_PHOTOS));
+ const h=byId("pesadosScopeHint");if(h)h.hidden=!missing;
+ const n=byId("heavyScopeNote");if(n)n.hidden=!missing;
+}
 const byId=id=>document.getElementById(id);
 async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(session?.access_token)headers.Authorization="Bearer "+session.access_token;const r=await fetch(path,{...options,headers});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.detail||d.error||("HTTP "+r.status));return d}
 function status(m){byId("statusMessage").textContent=m}
@@ -16,9 +30,10 @@ function updateBadges(){
  set("cuentasBadge",(sourceConnected&&destinationConnected)?"Conectadas":(sourceConnected||destinationConnected)?"1 de 2":"Pendiente",sourceConnected&&destinationConnected);
  const done=document.querySelectorAll("[data-guide]:checked").length;
  set("transferirBadge",currentJobId?"Registrado":done?done+"/10 pasos":"Pendiente",!!currentJobId);
+ set("pesadosBadge",heavyCompared?"Comparado":"Pendiente",heavyCompared);
  set("verificarBadge",currentJobId?"Revisión pendiente":"Pendiente",false);
 }
-async function refreshConnections(){if(!session)return;const d=await api("/api/auth/connections");for(const role of ["source","destination"]){const c=d.connections.find(x=>x.role===role&&x.connected);if(role==="source")sourceConnected=!!c;else destinationConnected=!!c;byId(role+"Connection").textContent=c?"Conectada · "+c.email:"No conectada";byId(role+"Connect").textContent=c?"Volver a conectar":"Conectar cuenta";byId(role==="source"?"circleSource":"circleDest").classList.toggle("connected",!!c)}updateBadges();updateNextStep()}
+async function refreshConnections(){if(!session)return;const d=await api("/api/auth/connections");for(const role of ["source","destination"]){const c=d.connections.find(x=>x.role===role&&x.connected);connScopes[role]=c?(c.scopes||[]):[];if(role==="source")sourceConnected=!!c;else destinationConnected=!!c;byId(role+"Connection").textContent=c?"Conectada · "+c.email:"No conectada";byId(role+"Connect").textContent=c?"Volver a conectar":"Conectar cuenta";byId(role==="source"?"circleSource":"circleDest").classList.toggle("connected",!!c)}updatePesadosHints();updateBadges();updateNextStep()}
 async function refreshAuth(){const r=await supabaseClient.auth.getSession();session=r.data.session;byId("googleSignInButton").hidden=!!session;byId("signOutButton").hidden=!session;byId("authState").textContent=session?"Sesión activa: "+(session.user.email||"usuario"):"Inicia sesión para guardar el estado del proceso.";updateBadges();updateNextStep();if(session)await refreshConnections().catch(e=>status(e.message))}
 async function connect(role){if(!session){status("Inicia sesión primero.");return}const popup=window.open("about:blank","googleOAuth","popup,width=520,height=720");try{const d=await api("/api/auth/google",{method:"POST",body:JSON.stringify({role:role==="source"?"account_source":"account_target"})});if(popup)popup.location=d.url;else window.location.assign(d.url)}catch(e){if(popup)popup.close();status("No se pudo abrir la autorización: "+e.message)}}
 byId("googleSignInButton").addEventListener("click",async()=>{try{byId("googleSignInButton").disabled=true;const r=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/",queryParams:{access_type:"offline",prompt:"select_account"}}});if(r.error)throw r.error}catch(e){status("No se pudo iniciar sesión: "+e.message);byId("googleSignInButton").disabled=false}});
@@ -209,5 +224,225 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
  $("scanDriveBtn").addEventListener("click",measureDrive);
  $("scanSaveBefore").addEventListener("click",()=>{if(!lastScan){status("Primero pulsa «Medir mi Drive de origen».");return}try{localStorage.setItem("dexter-scan-before",JSON.stringify(lastScan))}catch{};paintSnaps();status("Medición guardada como ANTES.")});
  $("scanSaveAfter").addEventListener("click",()=>{if(!lastScan){status("Primero pulsa «Medir mi Drive de origen».");return}try{localStorage.setItem("dexter-scan-after",JSON.stringify(lastScan))}catch{};paintSnaps();status("Medición guardada como DESPUÉS.")});
- paintSnaps();renderSteps();updateBadges();updateNextStep();go("inicio");
+ /* ===== Archivos más pesados: medir, comparar y liberar ===== */
+ /* Drive sí da tamaño y huella (md5) por archivo: la comparación es por
+    huella cuando existe y por nombre+tamaño cuando no. Los archivos
+    nativos de Google (Docs, Hojas) no tienen tamaño ni huella: se
+    comparan solo por nombre. Fotos NO da tamaño ni hash: se compara por
+    nombre + fecha + dimensiones y nunca se muestra un tamaño por foto.
+    La liberación NO borra por API: se abre Google en una ventana
+    emergente, el cliente lo hace ahí y al volver se re-mide el Drive
+    de origen para mostrar el espacio liberado medido. */
+ const heavyKey="dexter-heavy-compare",heavySelKey="dexter-heavy-selection",heavyBeforeKey="dexter-heavy-before";
+ let heavyDrive={source:[],dest:[]},heavyPhotos={source:[],dest:[]};
+ let heavySelection={drive:{},photos:{}};
+ try{heavySelection=JSON.parse(localStorage.getItem(heavySelKey)||'{"drive":{},"photos":{}}');if(!heavySelection.drive)heavySelection.drive={};if(!heavySelection.photos)heavySelection.photos={}}catch{heavySelection={drive:{},photos:{}}}
+ const saveHeavySelection=()=>{try{localStorage.setItem(heavySelKey,JSON.stringify(heavySelection))}catch{}};
+ let heavyCompareSummary=null;try{heavyCompareSummary=JSON.parse(localStorage.getItem(heavyKey)||"null")}catch{heavyCompareSummary=null}
+ const loadHeavyBefore=()=>{try{return JSON.parse(localStorage.getItem(heavyBeforeKey)||"null")}catch{return null}};
+ const heavyIcon=m=>{if(!m)return "📄";if(m.indexOf("image/")===0)return "📷";if(m.indexOf("video/")===0)return "🎬";if(m.indexOf("pdf")>=0)return "📕";if(m.indexOf("zip")>=0||m.indexOf("rar")>=0||m.indexOf("compressed")>=0)return "🗜️";return "📄"};
+ const driveKey=f=>f.md5Checksum?("md5:"+f.md5Checksum):(Number(f.sizeBytes||0)>0?("ns:"+f.name+"|"+f.sizeBytes):("n:"+f.name+"|"+(f.mimeType||"")));
+ const photoKey=p=>[(p.filename||""),(p.creationTime||"").slice(0,10),(p.width||""),(p.height||"")].join("|");
+ const heavyIsBoth=(item,keyFn,otherList)=>otherList.some(o=>keyFn(o)===keyFn(item));
+ function saveHeavyCompare(patch){
+  try{
+   const cur=JSON.parse(localStorage.getItem(heavyKey)||"null")||{};
+   const next={...cur};
+   for(const k of Object.keys(patch)){if(patch[k]!==null&&patch[k]!==undefined)next[k]=patch[k]}
+   next.when=patch.when||cur.when||new Date().toISOString();
+   localStorage.setItem(heavyKey,JSON.stringify(next));heavyCompareSummary=next;
+  }catch{}
+ }
+ function paintHeavyMatch(){
+  const t=$("heavyMatchText");if(!t)return;
+  const s=heavyCompareSummary;
+  if(!s||(!s.drive&&!s.photos)){t.textContent="Aún no has comparado tus archivos más pesados. Hazlo en la vista Pesados y vuelve aquí: el resultado se suma a tu revisión.";return}
+  const parts=[];
+  if(s.drive)parts.push(s.drive.both+" archivos de Drive coinciden en ambas cuentas (mismo tamaño y huella)");
+  if(s.photos)parts.push(s.photos.both+" fotos y videos coinciden por nombre y fecha");
+  t.textContent="Coincidencias en tus archivos más pesados: "+parts.join("; ")+". Esto es una señal parcial, no una prueba de copia idéntica: la verificación no habilita el borrado automático.";
+ }
+ function paintHeavySummary(){
+  const s=heavyCompareSummary,box=$("heavySummary");
+  if(!s||(!s.drive&&!s.photos)){if(box)box.hidden=true;paintHeavyMatch();return}
+  heavyCompared=true;
+  if(box){
+   box.hidden=false;
+   const parts=[];
+   if(s.drive)parts.push("Drive (top 50): "+s.drive.both+" en ambas cuentas, "+s.drive.onlySource+" solo en origen y "+s.drive.onlyDest+" solo en destino.");
+   if(s.photos)parts.push("Fotos: "+s.photos.both+" en ambas cuentas, "+s.photos.onlySource+" solo en origen y "+s.photos.onlyDest+" solo en destino (por nombre y fecha, sin tamaños).");
+   $("heavySummaryText").textContent=parts.join(" ");
+  }
+  paintHeavyMatch();
+ }
+ function renderHeavyList(listEl,items,keyFn,otherList,side,kind){
+  if(!listEl)return;
+  listEl.innerHTML="";
+  if(!items.length){const li=document.createElement("li");li.className="heavy-empty";li.textContent="Sin archivos para mostrar.";listEl.appendChild(li);return}
+  for(const it of items){
+   const li=document.createElement("li");li.className="heavy-row";
+   const both=heavyIsBoth(it,keyFn,otherList);
+   const badge=document.createElement("em");badge.className="heavy-badge "+(both?"both":"only");
+   badge.textContent=both?"En ambas cuentas":(side==="source"?"Solo en origen":"Solo en destino");
+   const info=document.createElement("div");info.className="heavy-info";
+   const name=document.createElement("strong");name.textContent=heavyIcon(it.mimeType||"")+" "+(it.name||it.filename||"Sin nombre");
+   const meta=document.createElement("small");
+   if(kind==="drive")meta.textContent=(Number(it.sizeBytes||0)>0?fmtGB(it.sizeBytes):"Sin tamaño (archivo de Google)")+(it.createdTime?" · "+new Date(it.createdTime).toLocaleDateString("es-MX"):"");
+   else meta.textContent=(it.kind==="video"?"Video":"Foto")+(it.creationTime?" · "+new Date(it.creationTime).toLocaleDateString("es-MX"):"")+(it.width&&it.height?" · "+it.width+"×"+it.height:"");
+   info.appendChild(name);info.appendChild(document.createElement("br"));info.appendChild(meta);
+   if(side==="source"){
+    const cb=document.createElement("input");cb.type="checkbox";cb.className="heavy-select";
+    cb.setAttribute("aria-label","Seleccionar para liberar: "+(it.name||it.filename||""));
+    const id=kind==="drive"?it.fileId:it.id;
+    cb.checked=!!heavySelection[kind][id];
+    cb.addEventListener("change",()=>{if(cb.checked)heavySelection[kind][id]=it;else delete heavySelection[kind][id];saveHeavySelection();renderHeavyRelease()});
+    li.appendChild(cb);
+   }
+   li.appendChild(info);li.appendChild(badge);
+   listEl.appendChild(li);
+  }
+ }
+ function paintHeavyLists(){
+  renderHeavyList($("heavySourceList"),heavyDrive.source,driveKey,heavyDrive.dest,"source","drive");
+  renderHeavyList($("heavyDestList"),heavyDrive.dest,driveKey,heavyDrive.source,"dest","drive");
+  renderHeavyList($("heavyPhotosSourceList"),heavyPhotos.source,photoKey,heavyPhotos.dest,"source","photos");
+  renderHeavyList($("heavyPhotosDestList"),heavyPhotos.dest,photoKey,heavyPhotos.source,"dest","photos");
+ }
+ async function measureSourceTotal(){
+  let total=0,count=0,pages=0,pageToken="";
+  do{
+   const d=await api("/api/migrations/scan"+(pageToken?"?pageToken="+encodeURIComponent(pageToken):""));
+   for(const f of (d.files||[])){total+=Number(f.sizeBytes||0);count++}
+   pageToken=d.nextPageToken||"";pages++;
+  }while(pageToken&&pages<5);
+  return {bytes:total,count};
+ }
+ async function compareDrive(){
+  if(!session){status("Inicia sesión primero.");return}
+  if(!canCompareDrive()){$("heavyDriveStatus").textContent="Conecta las dos cuentas y vuelve a conectar la Cuenta 2 para activar la comparación (necesita el permiso de lectura).";updatePesadosHints();return}
+  const btn=$("heavyCompareDriveBtn");btn.disabled=true;$("heavyDriveStatus").textContent="Midiendo los archivos más pesados de las dos cuentas…";
+  try{
+   const [s,d]=await Promise.all([api("/api/migrations/scan?role=source&limit=50"),api("/api/migrations/scan?role=destination&limit=50")]);
+   heavyDrive={source:s.files||[],dest:d.files||[]};
+   const before=await measureSourceTotal();
+   try{localStorage.setItem(heavyBeforeKey,JSON.stringify({when:new Date().toISOString(),driveSourceBytes:before.bytes,driveSourceCount:before.count}))}catch{}
+   paintHeavyLists();
+   const sum=a=>a.reduce((x,f)=>x+Number(f.sizeBytes||0),0);
+   $("heavySourceTotal").textContent="Top 50: "+fmtGB(sum(heavyDrive.source));
+   $("heavyDestTotal").textContent="Top 50: "+fmtGB(sum(heavyDrive.dest));
+   const both=heavyDrive.source.filter(f=>heavyIsBoth(f,driveKey,heavyDrive.dest)).length;
+   const onlySrc=heavyDrive.source.length-both;
+   const onlyDst=heavyDrive.dest.filter(f=>!heavyIsBoth(f,driveKey,heavyDrive.source)).length;
+   saveHeavyCompare({when:new Date().toISOString(),drive:{both,onlySource:onlySrc,onlyDest:onlyDst,topSource:heavyDrive.source.length,topDest:heavyDrive.dest.length}});
+   paintHeavySummary();
+   $("heavyDriveStatus").textContent="Comparación lista: "+both+" en ambas cuentas, "+onlySrc+" solo en origen y "+onlyDst+" solo en destino (top 50 por cuenta). Total medido del origen guardado para medir lo liberado después.";
+   renderHeavyRelease();updateBadges();
+  }catch(e){$("heavyDriveStatus").textContent="No se pudo comparar Drive: "+(e.message||"");status("No se pudo comparar Drive: "+(e.message||""))}
+  finally{btn.disabled=false}
+ }
+ async function comparePhotos(){
+  if(!session){status("Inicia sesión primero.");return}
+  if(!canComparePhotos()){$("heavyPhotosStatus").textContent="Conecta las dos cuentas y vuelve a conectarlas para activar la comparación de Fotos (necesita el permiso de lectura de Fotos).";updatePesadosHints();return}
+  const btn=$("heavyComparePhotosBtn");btn.disabled=true;$("heavyPhotosStatus").textContent="Comparando fotos y videos de las dos cuentas…";
+  try{
+   const fetchAll=async role=>{let items=[],pt="",pages=0;do{const d=await api("/api/migrations/photos?role="+role+"&limit=300"+(pt?"&pageToken="+encodeURIComponent(pt):""));items=items.concat(d.items||[]);pt=d.nextPageToken||"";pages++}while(pt&&pages<3);return items};
+   const [s,d]=await Promise.all([fetchAll("source"),fetchAll("destination")]);
+   heavyPhotos={source:s,dest:d};
+   paintHeavyLists();
+   $("heavyPhotosSourceTotal").textContent=s.length+" elementos";
+   $("heavyPhotosDestTotal").textContent=d.length+" elementos";
+   const both=heavyPhotos.source.filter(p=>heavyIsBoth(p,photoKey,heavyPhotos.dest)).length;
+   const onlySrc=heavyPhotos.source.length-both;
+   const onlyDst=heavyPhotos.dest.filter(p=>!heavyIsBoth(p,photoKey,heavyPhotos.source)).length;
+   saveHeavyCompare({when:new Date().toISOString(),photos:{both,onlySource:onlySrc,onlyDest:onlyDst,countSource:heavyPhotos.source.length,countDest:heavyPhotos.dest.length}});
+   paintHeavySummary();
+   $("heavyPhotosStatus").textContent="Comparación lista: "+both+" en ambas cuentas, "+onlySrc+" solo en origen y "+onlyDst+" solo en destino. Sin tamaños: Google Fotos no da ese dato.";
+   renderHeavyRelease();updateBadges();
+  }catch(e){const m=e.message||"";$("heavyPhotosStatus").textContent=m.indexOf("google_photos_unavailable")>=0?"Google Fotos no permitió listar esta biblioteca. Vuelve a conectar la cuenta con el permiso de lectura de Fotos.":"No se pudo comparar Fotos: "+m;status("No se pudo comparar Fotos: "+m)}
+  finally{btn.disabled=false}
+ }
+ let currentHeavyTab="drive";
+ document.querySelectorAll("[data-heavy-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  currentHeavyTab=btn.dataset.heavyTab;
+  document.querySelectorAll("[data-heavy-tab]").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-selected",b===btn?"true":"false")});
+  $("heavyDrivePanel").hidden=currentHeavyTab!=="drive";
+  $("heavyPhotosPanel").hidden=currentHeavyTab!=="fotos";
+ }));
+ $("heavyCompareDriveBtn").addEventListener("click",compareDrive);
+ $("heavyComparePhotosBtn").addEventListener("click",comparePhotos);
+ const heavySelectedDrive=()=>Object.values(heavySelection.drive);
+ const heavySelectedPhotos=()=>Object.values(heavySelection.photos);
+ function renderHeavyRelease(){
+  const panel=$("heavyReleasePanel"),list=$("heavyReleaseList");
+  if(!panel||!list)return;
+  const dSel=heavySelectedDrive(),pSel=heavySelectedPhotos(),total=dSel.length+pSel.length;
+  panel.hidden=total===0;
+  if(total===0)return;
+  list.innerHTML="";
+  const addRow=(icon,it,meta)=>{const li=document.createElement("li");li.className="heavy-row";const s=document.createElement("strong");s.textContent=icon+" "+(it.name||it.filename||"Sin nombre");const m=document.createElement("small");m.textContent=meta;const info=document.createElement("div");info.className="heavy-info";info.appendChild(s);info.appendChild(document.createElement("br"));info.appendChild(m);li.appendChild(info);list.appendChild(li)};
+  dSel.forEach(f=>addRow("📁",f,Number(f.sizeBytes||0)>0?fmtGB(f.sizeBytes):"Sin tamaño"));
+  pSel.forEach(p=>addRow("📷",p,(p.kind==="video"?"Video":"Foto")+" · sin tamaño medible"));
+  const driveBytes=dSel.reduce((a,f)=>a+Number(f.sizeBytes||0),0);
+  $("heavyReleaseIntro").textContent="Vas a liberar "+total+" archivo(s) de la Cuenta 1"+(driveBytes>0?" ("+fmtGB(driveBytes)+" en Drive)":"")+". Se abrirá Google en una ventana desde el asistente y lo confirmarás ahí; al volver, Dexter mide cuánto espacio se liberó de verdad.";
+  const onlySrc=dSel.filter(f=>!heavyIsBoth(f,driveKey,heavyDrive.dest)).length+pSel.filter(p=>!heavyIsBoth(p,photoKey,heavyPhotos.dest)).length;
+  const warn=$("heavyReleaseWarn");
+  if(onlySrc>0){warn.hidden=false;warn.textContent="Ojo: "+onlySrc+" de lo seleccionado no se ve en la Cuenta 2. Si lo liberas de la Cuenta 1, se pierde."}
+  else warn.hidden=true;
+  const ack=$("heavyReleaseAck");
+  $("heavyReleaseDriveBtn").disabled=!(ack.checked&&dSel.length>0);
+  $("heavyReleasePhotosBtn").disabled=!(ack.checked&&pSel.length>0);
+ }
+ $("heavyReleaseAck").addEventListener("change",renderHeavyRelease);
+ let releasePopup=null,releaseTimer=null,releaseKind="drive";
+ function watchReleasePopup(){
+  if(releaseTimer)clearInterval(releaseTimer);
+  releaseTimer=setInterval(()=>{
+   if(!releasePopup||releasePopup.closed){
+    clearInterval(releaseTimer);releaseTimer=null;
+    const ret=$("heavyReleaseReturn");
+    if(ret){ret.hidden=false;$("heavyReleaseReturnText").textContent="¿Ya lo liberaste en "+(releaseKind==="drive"?"Drive":"Google Fotos")+"?"}
+   }
+  },500);
+ }
+ function openReleasePopup(kind){
+  releaseKind=kind;
+  const url=kind==="drive"?"https://drive.google.com/drive/my-drive":"https://photos.google.com";
+  const blocked=$("heavyReleaseBlocked"),ret=$("heavyReleaseReturn");
+  if(blocked)blocked.hidden=true;if(ret)ret.hidden=true;
+  if(releasePopup&&!releasePopup.closed){try{releasePopup.focus()}catch{};return}
+  releasePopup=openGooglePopup(url,"dexterGoogle");
+  if(!releasePopup){if(blocked)blocked.hidden=false;status("La ventana emergente fue bloqueada. Pulsa «Volver a intentar».");return}
+  if(ret){ret.hidden=false;$("heavyReleaseReturnText").textContent="Ventana abierta: libera los archivos en "+(kind==="drive"?"Drive":"Google Fotos")+" y vuelve aquí."}
+  watchReleasePopup();
+ }
+ $("heavyReleaseDriveBtn").addEventListener("click",()=>openReleasePopup("drive"));
+ $("heavyReleasePhotosBtn").addEventListener("click",()=>openReleasePopup("photos"));
+ $("heavyReleaseReopen").addEventListener("click",()=>openReleasePopup(releaseKind));
+ $("heavyReleaseRetry").addEventListener("click",()=>openReleasePopup(releaseKind));
+ $("heavyReleaseConfirm").addEventListener("click",async()=>{
+  const ret=$("heavyReleaseReturn");if(ret)ret.hidden=true;
+  if(releaseTimer){clearInterval(releaseTimer);releaseTimer=null}
+  const dSel=heavySelectedDrive(),pSel=heavySelectedPhotos();
+  const res=$("heavyFreedResult");
+  if(dSel.length>0){
+   res.textContent="Midiendo de nuevo el Drive de origen…";
+   try{
+    const after=await measureSourceTotal();
+    const before=loadHeavyBefore();
+    if(before&&Number(before.driveSourceBytes||0)>0){
+     const freed=Number(before.driveSourceBytes)-after.bytes;
+     res.textContent=freed>0?"Espacio liberado medido: "+fmtGB(freed)+" menos en el Drive de origen.":"Aún no se refleja espacio liberado: revisa que los archivos estén en la papelera de Drive.";
+    }else res.textContent="Medición nueva del Drive de origen: "+fmtGB(after.bytes)+".";
+    try{localStorage.setItem("dexter-scan-after",JSON.stringify({bytes:after.bytes,count:after.count,when:new Date().toISOString()}))}catch{}
+    paintSnaps();
+    for(const f of dSel)delete heavySelection.drive[f.fileId];
+   }catch(e){res.textContent="No se pudo medir de nuevo: "+(e.message||"")}
+  }else{
+   res.textContent="Liberación de Fotos guardada. Confirma en Verificar que los elementos ya se ven en la Cuenta 2: de Fotos no hay tamaño que medir.";
+   for(const p of pSel)delete heavySelection.photos[p.id];
+  }
+  saveHeavySelection();renderHeavyRelease();paintHeavyLists();updateBadges();status("Liberación registrada.");
+ });
+
+ paintSnaps();renderSteps();updateBadges();updateNextStep();paintHeavySummary();renderHeavyRelease();go("inicio");
 })();
