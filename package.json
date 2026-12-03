@@ -1,6 +1,6 @@
 {
   "name": "dexter-google-lleno-solution",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Metadata-only Google Photos Partner Sharing guide",
