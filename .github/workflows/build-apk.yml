@@ -37,6 +37,7 @@ jobs:
         run: node --check src/app.js
       - name: Preparar proyecto Android
         run: |
+          npm install -D typescript
           npx cap add android
           npx cap sync android
       - name: Compilar APK debug
