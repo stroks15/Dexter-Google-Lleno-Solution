@@ -29,11 +29,11 @@
 <section class="accounts-strip" aria-label="Estado de tus cuentas">
 <article class="account-circle source" id="circleSource">
 <div class="ring" aria-hidden="true"><span>1</span></div>
-<div class="circle-info"><strong>Cuenta 1 · Origen</strong><p id="sourceConnection">No conectada</p><small>Comparte sus fotos y archivos</small></div>
+<div class="circle-info"><strong>Cuenta 1 · Origen</strong><p id="sourceConnection">No conectada</p><small>Comparte sus fotos y archivos</small><span class="ring-note" id="sourceRingNote"></span></div>
 </article>
 <article class="account-circle dest" id="circleDest">
 <div class="ring" aria-hidden="true"><span>2</span></div>
-<div class="circle-info"><strong>Cuenta 2 · Destino</strong><p id="destinationConnection">No conectada</p><small>Recibe y guarda los elementos</small></div>
+<div class="circle-info"><strong>Cuenta 2 · Destino</strong><p id="destinationConnection">No conectada</p><small>Recibe y guarda los elementos</small><span class="ring-note" id="destRingNote"></span></div>
 </article>
 </section>
 
@@ -46,23 +46,23 @@
 <!-- VISTA: INICIO -->
 <section class="wizard-page view active" data-view="inicio" data-step="0" aria-label="Inicio">
 <div class="hero-strip">
-<div class="hero-copy"><p class="eyebrow">ASISTENTE INTELIGENTE · PRIVACIDAD POR DISEÑO</p><h1>Recupera tu espacio.<br><span>Protege tus recuerdos.</span></h1><p>Dexter te guía paso a paso para pasar tus fotos y archivos de una cuenta de Google a otra. Tú haces los pasos en Google; Dexter no copia ni borra por ti.</p><a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.3.0/dexter-google-lleno-v0.3.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.3.0 · Sin Play Store · Instala y listo</span></a><p class="android-download-note">Descarga directa desde la release v0.3.0 en GitHub.</p></div>
+<div class="hero-copy"><p class="eyebrow">ASISTENTE INTELIGENTE · PRIVACIDAD POR DISEÑO</p><h1>Recupera tu espacio.<br><span>Protege tus recuerdos.</span></h1><p>Dexter te guía paso a paso para pasar tus fotos y archivos de una cuenta de Google a otra, todo desde el asistente: cada paso se abre y se confirma aquí mismo.</p><a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.3.0/dexter-google-lleno-v0.3.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.3.0 · Sin Play Store · Instala y listo</span></a><p class="android-download-note">Descarga directa desde la release v0.3.0 en GitHub.</p></div>
 <div class="hero-carousel" aria-label="Beneficios de Dexter"><div class="carousel-track" id="featureTrack">
 <article class="feature-slide"><b>01 / SEGURO</b><span class="feature-icon">⌁</span><strong>Conexión protegida</strong><small>Tus credenciales permanecen bajo control.</small></article>
 <article class="feature-slide"><b>02 / GUIADO</b><span class="feature-icon">⇢</span><strong>Un paso a la vez</strong><small>Instrucciones claras sin saturar la pantalla.</small></article>
-<article class="feature-slide"><b>03 / TRANSPARENTE</b><span class="feature-icon">◈</span><strong>Sin falsas promesas</strong><small>Sin copias ni GB inventados.</small></article>
+<article class="feature-slide"><b>03 / TRANSPARENTE</b><span class="feature-icon">◈</span><strong>Claro y directo</strong><small>Siempre sabes en qué paso vas y qué falta.</small></article>
 </div><div class="carousel-controls"><button id="featurePrev" type="button" aria-label="Anterior">‹</button><div class="carousel-dots" id="featureDots"><button class="active" type="button" aria-label="Beneficio 1"></button><button type="button" aria-label="Beneficio 2"></button><button type="button" aria-label="Beneficio 3"></button></div><button id="featureNext" type="button" aria-label="Siguiente">›</button></div></div>
 </div>
 <div class="next-step"><strong>Tu siguiente paso:</strong> <span id="nextStep">Inicia sesión con Google para empezar.</span></div>
 <div class="quick-grid" aria-label="Acceso rápido">
 <button type="button" class="quick-card" data-go="sesion"><span class="quick-icon">◉</span><strong>Sesión</strong><small>Inicia sesión en Dexter</small><em class="badge" id="sesionBadge">Pendiente</em></button>
 <button type="button" class="quick-card" data-go="cuentas"><span class="quick-icon">◈</span><strong>Cuentas</strong><small>Origen y destino</small><em class="badge" id="cuentasBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">⇄</span><strong>Transferir</strong><small>Guía de copia en Google</small><em class="badge" id="transferirBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">✓</span><strong>Verificar</strong><small>Revisión manual</small><em class="badge" id="verificarBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">⇄</span><strong>Transferir</strong><small>Paso a paso, todo en el asistente</small><em class="badge" id="transferirBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">✓</span><strong>Verificar</strong><small>Confirma tu revisión</small><em class="badge" id="verificarBadge">Pendiente</em></button>
 <button type="button" class="quick-card" data-go="planes"><span class="quick-icon">◆</span><strong>Planes</strong><small>Premium y cupones</small><em class="badge" id="planesBadge">Gratuito</em></button>
 <button type="button" class="quick-card" data-go="analisis"><span class="quick-icon">◎</span><strong>Análisis</strong><small>Qué hace y qué no hace Dexter</small><em class="badge">Honesto</em></button>
 </div>
-<div class="callout"><strong>Guiado, no automático.</strong><p>Dexter te muestra cada paso y abre las pantallas oficiales de Google, pero eres tú quien invita, acepta y guarda. No hay copia automática ni liberación instantánea: lo que veas en Google Fotos y Drive es lo real.</p></div>
+<div class="callout"><strong>Todo desde el asistente.</strong><p>Cada paso se abre en una ventana emergente y se confirma aquí mismo, sin salir del recorrido. Sigue las pantallas de Google tal como aparecen y confirma cada paso cuando termines.</p></div>
 </section>
 
 <!-- VISTA: SESIÓN -->
@@ -75,38 +75,106 @@
 <p class="eyebrow">PASO 02 · CUENTAS</p><h3>Prepara las dos cuentas</h3><p class="page-lede">Conecta la cuenta que comparte y la cuenta que guardará los elementos mediante Partner Sharing.</p>
 <div class="account-grid"><article class="account source"><div class="account-number">01</div><div class="accountinfo"><strong>Cuenta de origen</strong><p>La biblioteca que se compartirá</p><small>Autoriza en Google con el correo de la cuenta llena.</small></div><button class="outline" id="sourceConnect" type="button">Conectar</button></article><article class="account dest"><div class="account-number">02</div><div class="accountinfo"><strong>Cuenta de destino</strong><p>La cuenta que guardará elementos</p><small>Autoriza en Google con el correo de la cuenta vacía.</small></div><button class="outline" id="destinationConnect" type="button">Conectar</button></article></div>
 <p class="hint">Puedes volver a conectar cualquiera de las cuentas. La autorización se realiza en Google. El estado de cada cuenta se ve siempre arriba, en los dos círculos.</p>
-<div class="actiongrid"><button class="outline" id="openSourcePhotos" type="button">Abrir Google Fotos · origen ↗</button><button class="outline" id="openDestinationPhotos" type="button">Abrir ajustes · destino ↗</button></div>
 </section>
 
 <!-- VISTA: TRANSFERIR -->
 <section class="wizard-page view" data-view="transferir" data-step="3" aria-label="Transferir guiado" hidden>
-<p class="eyebrow">PASO 03 · COPIA GUIADA</p><h3>Transfiere, paso a paso</h3><p class="page-lede">Elige una ruta y sigue los pasos en las pantallas oficiales de Google. Dexter no copia archivos por ti: te guía y registra que iniciaste la configuración.</p>
+<p class="eyebrow">PASO 03 · COPIA GUIADA</p><h3>Transfiere, paso a paso</h3><p class="page-lede">Elige una ruta y sigue los pasos. Cada paso se abre en una ventana emergente desde el asistente y se confirma aquí mismo, sin salir del recorrido.</p>
 
-<div class="instruction-carousel"><div class="instruction-track" id="instructionTrack">
-<article class="instruction-slide"><span>01</span><div class="instruction-symbol">▣</div><h4>Abre Google Fotos</h4><p>En la Cuenta 1, entra a Configuración de Fotos y abre Compartir con colaborador.</p></article>
-<article class="instruction-slide"><span>02</span><div class="instruction-symbol">⇄</div><h4>Invita a la Cuenta 2</h4><p>Selecciona el correo de destino y el alcance de fotos que quieres compartir.</p></article>
-<article class="instruction-slide"><span>03</span><div class="instruction-symbol">▤</div><h4>Acepta en destino</h4><p>En la Cuenta 2, acepta la invitación y configura Guardar en tu cuenta.</p></article>
-</div><div class="carousel-controls"><button id="instructionPrev" type="button" aria-label="Instrucción anterior">‹</button><div class="carousel-dots" id="instructionDots"><button class="active" type="button" aria-label="Instrucción 1"></button><button type="button" aria-label="Instrucción 2"></button><button type="button" aria-label="Instrucción 3"></button></div><button id="instructionNext" type="button" aria-label="Instrucción siguiente">›</button></div></div>
+<div class="guide-progress" role="status"><div class="guide-progress-top"><strong id="guideProgressText">0 de 10 pasos</strong><span id="guideRouteText">Ruta Fotos · Paso 1 de 5</span></div><div class="guide-progress-track"><span id="guideProgressBar"></span></div></div>
 
-<article class="guide-route">
+<div class="route-tabs" role="tablist" aria-label="Ruta de transferencia">
+<button type="button" class="route-tab active" data-route-tab="fotos" role="tab" aria-selected="true">📷 Fotos · Partner Sharing</button>
+<button type="button" class="route-tab" data-route-tab="drive" role="tab" aria-selected="false">📁 Drive · Carpetas y archivos</button>
+</div>
+
+
+
+<article class="guide-route" id="routeFotos" data-route="fotos">
 <h4>Ruta A · Google Fotos (Partner Sharing)</h4>
 <p class="guide-note">Para fotos y videos. Los elementos guardados en destino no cuentan contra su cuota mientras el origen siga compartiéndolos, pero pueden dejar de verse si el origen deja de compartir.</p>
-<label class="guide-step"><input type="checkbox" data-guide="fotos-1"><span><strong>1.</strong> En la <strong>Cuenta 1 (origen)</strong>, abre <a href="https://photos.google.com/settings/sharing" target="_blank" rel="noopener noreferrer">photos.google.com/settings/sharing</a> y entra a <strong>Compartir con colaborador</strong>.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="fotos-2"><span><strong>2.</strong> Invita a la <strong>Cuenta 2</strong> con su correo y elige el alcance: todas las fotos o solo de ciertas personas.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="fotos-3"><span><strong>3.</strong> Cambia a la <strong>Cuenta 2 (destino)</strong>, abre la invitación en <a href="https://photos.google.com/settings/sharing" target="_blank" rel="noopener noreferrer">Ajustes de uso compartido</a> y <strong>acéptala</strong>.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="fotos-4"><span><strong>4.</strong> En la Cuenta 2, activa <strong>Guardar en tu cuenta</strong> para que los elementos se guarden en su biblioteca.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="fotos-5"><span><strong>5.</strong> Revisa en Google Fotos de la Cuenta 2 que las fotos y videos aparecen y se abren.</span></label>
+<div class="guide-step" data-step="fotos-1" data-url="https://photos.google.com/settings/sharing" data-popup="Google Fotos">
+<input type="checkbox" data-guide="fotos-1" aria-label="Paso 1 completado">
+<span class="step-text"><strong>Paso 1 de 5 ·</strong> En la <strong>Cuenta 1 (origen)</strong>, abre <strong>Compartir con colaborador</strong> en Google Fotos.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Google Fotos ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: completa el paso en Google Fotos y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google Fotos sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="fotos-2" data-url="https://photos.google.com/settings/sharing" data-popup="Google Fotos">
+<input type="checkbox" data-guide="fotos-2" aria-label="Paso 2 completado">
+<span class="step-text"><strong>Paso 2 de 5 ·</strong> Invita a la <strong>Cuenta 2</strong> con su correo y elige el alcance: todas las fotos o solo de ciertas personas.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Google Fotos ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: completa el paso en Google Fotos y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google Fotos sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="fotos-3" data-url="https://photos.google.com/settings/sharing" data-popup="Google Fotos">
+<input type="checkbox" data-guide="fotos-3" aria-label="Paso 3 completado">
+<span class="step-text"><strong>Paso 3 de 5 ·</strong> Cambia a la <strong>Cuenta 2 (destino)</strong>, abre la invitación en Ajustes de uso compartido y <strong>acéptala</strong>.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Google Fotos ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: completa el paso en Google Fotos y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google Fotos sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="fotos-4" data-url="https://photos.google.com/settings/sharing" data-popup="Google Fotos">
+<input type="checkbox" data-guide="fotos-4" aria-label="Paso 4 completado">
+<span class="step-text"><strong>Paso 4 de 5 ·</strong> En la Cuenta 2, activa <strong>Guardar en tu cuenta</strong> para que los elementos se guarden en su biblioteca.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Google Fotos ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: completa el paso en Google Fotos y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google Fotos sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="fotos-5" data-url="https://photos.google.com" data-popup="Google Fotos">
+<input type="checkbox" data-guide="fotos-5" aria-label="Paso 5 completado">
+<span class="step-text"><strong>Paso 5 de 5 ·</strong> Revisa en Google Fotos de la Cuenta 2 que las fotos y videos aparecen y se abren.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Google Fotos ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: revisa tus fotos en Google Fotos y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo revisé</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google Fotos sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
 </article>
 
-<article class="guide-route">
+<article class="guide-route" id="routeDrive" data-route="drive" hidden>
 <h4>Ruta B · Google Drive (carpetas y archivos)</h4>
 <p class="guide-note">Para documentos, PDF, ZIP y cualquier archivo de Drive.</p>
-<label class="guide-step"><input type="checkbox" data-guide="drive-1"><span><strong>1.</strong> En la <strong>Cuenta 1 (origen)</strong>, abre <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">drive.google.com</a>, selecciona la carpeta o los archivos, clic derecho → <strong>Compartir</strong> → escribe el correo de la Cuenta 2 → <strong>Enviar</strong>.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="drive-2"><span><strong>2.</strong> Cambia a la <strong>Cuenta 2 (destino)</strong> y abre <strong>Compartido conmigo</strong> en Drive: ahí verás lo que te compartieron.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="drive-3"><span><strong>3.</strong> Elige qué hacer con cada elemento: <strong>«Añadir a mi unidad»</strong> solo crea un acceso (sigue dependiendo del origen) o <strong>«Hacer una copia»</strong>, que crea una copia real en tu cuenta.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="drive-4"><span><strong>4.</strong> Recuerda: <strong>«Hacer una copia» sí cuenta contra la cuota de la Cuenta 2</strong> (15 GB gratis). Si copias mucho, la cuenta destino también se puede llenar.</span></label>
-<label class="guide-step"><input type="checkbox" data-guide="drive-5"><span><strong>5.</strong> Comprueba en Drive de la Cuenta 2 que los archivos se ven, se abren y, si hiciste copias, están en «Mi unidad».</span></label>
+<div class="guide-step" data-step="drive-1" data-url="https://drive.google.com" data-popup="Drive">
+<input type="checkbox" data-guide="drive-1" aria-label="Paso 1 completado">
+<span class="step-text"><strong>Paso 1 de 5 ·</strong> En la <strong>Cuenta 1 (origen)</strong>, selecciona la carpeta o los archivos, clic derecho → <strong>Compartir</strong> → escribe el correo de la Cuenta 2 → <strong>Enviar</strong>.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: comparte desde Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="drive-2" data-url="https://drive.google.com/drive/shared-with-me" data-popup="Drive">
+<input type="checkbox" data-guide="drive-2" aria-label="Paso 2 completado">
+<span class="step-text"><strong>Paso 2 de 5 ·</strong> Cambia a la <strong>Cuenta 2 (destino)</strong> y abre <strong>Compartido conmigo</strong> en Drive: ahí verás lo que te compartieron.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: abre Compartido conmigo en Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="drive-3" data-url="https://drive.google.com/drive/shared-with-me" data-popup="Drive">
+<input type="checkbox" data-guide="drive-3" aria-label="Paso 3 completado">
+<span class="step-text"><strong>Paso 3 de 5 ·</strong> Elige qué hacer con cada elemento: <strong>«Añadir a mi unidad»</strong> solo crea un acceso (sigue dependiendo del origen) o <strong>«Hacer una copia»</strong>, que crea una copia real en tu cuenta.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: elige Añadir o Hacer una copia en Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo hice</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="drive-4" data-url="https://drive.google.com/drive/shared-with-me" data-popup="Drive">
+<input type="checkbox" data-guide="drive-4" aria-label="Paso 4 completado">
+<span class="step-text"><strong>Paso 4 de 5 ·</strong> Recuerda: <strong>«Hacer una copia» sí cuenta contra la cuota de la Cuenta 2</strong> (15 GB gratis). Si copias mucho, la cuenta destino también se puede llenar.</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo entendí</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: revisa tu espacio en Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo revisé</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
+<div class="guide-step" data-step="drive-5" data-url="https://drive.google.com" data-popup="Drive">
+<input type="checkbox" data-guide="drive-5" aria-label="Paso 5 completado">
+<span class="step-text"><strong>Paso 5 de 5 ·</strong> Comprueba en Drive de la Cuenta 2 que los archivos se ven, se abren y, si hiciste copias, están en «Mi unidad».</span>
+<div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo había hecho</button></div>
+<div class="step-return" hidden><p class="return-text">Ventana abierta: comprueba tus archivos en Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo comprobé</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
+</div>
 </article>
+
+<div class="route-complete" id="routeComplete" hidden>
+<strong>✓ Ruta completada</strong>
+<p id="routeCompleteText">Terminaste los 5 pasos de esta ruta. Ahora mide tu Drive de origen para guardar el DESPUÉS y comparar con el ANTES, y registra tu avance abajo.</p>
+<div class="actiongrid"><button class="outline" id="routeScanBtn" type="button">Medir mi Drive ahora</button><button class="outline" id="routeGoVerify" type="button">Ir a Verificar →</button></div>
+</div>
 
 <div class="scan-panel">
 <h4>Medir mi Drive de origen (antes y después)</h4>
@@ -118,21 +186,21 @@
 
 <div class="callout"><strong>Importante</strong><p>Partner Sharing no es una copia independiente tradicional. Los elementos guardados pueden seguir dependiendo del uso compartido y no cuentan contra la cuota del destino mientras el origen continúe compartiéndolos.</p></div>
 <button class="primary" id="startPartnerSharing" type="button">Registrar que inicié la configuración</button>
-<div id="jobPanel" hidden><p><strong>Registro:</strong> <code id="jobId"></code></p><p id="jobState">Pendiente</p><p class="hint">Registro guardado. La configuración real se hace en Google Fotos; no se copian archivos a través de Vercel.</p></div>
+<div id="jobPanel" hidden><p><strong>Registro:</strong> <code id="jobId"></code></p><p id="jobState">Pendiente</p><p class="hint">Tu avance queda registrado aquí; los pasos se completan en Google Fotos desde el asistente.</p></div>
 </section>
 
 <!-- VISTA: VERIFICAR -->
 <section class="wizard-page view" data-view="verificar" data-step="4" aria-label="Verificación" hidden>
 <p class="eyebrow">PASO 04 · REVISIÓN</p><h3>Verifica antes de continuar</h3><p class="page-lede">La aplicación puede registrar tu revisión, pero Google Fotos no ofrece aquí un inventario completo que demuestre que ambas bibliotecas son idénticas.</p>
-<div class="security-checks"><div><span>✓</span><p><strong>Conexión de la aplicación</strong><small>Estado de sesión y cuentas vinculadas.</small></p></div><div><span>!</span><p><strong>Partner Sharing</strong><small>Debes confirmar manualmente que la invitación fue aceptada.</small></p></div><div><span>!</span><p><strong>Biblioteca destino</strong><small>Revisa fotos y videos directamente en Google Fotos.</small></p></div><div><span>!</span><p><strong>Drive de origen</strong><small>La medición de Drive solo suma metadatos del origen; no prueba copias en destino.</small></p></div></div>
+<div class="security-checks"><div><span>✓</span><p><strong>Conexión de la aplicación</strong><small>Estado de sesión y cuentas vinculadas.</small></p></div><div><span>!</span><p><strong>Partner Sharing</strong><small>Confirma en el asistente que la invitación fue aceptada.</small></p></div><div><span>!</span><p><strong>Biblioteca destino</strong><small>Revisa fotos y videos directamente en Google Fotos.</small></p></div><div><span>!</span><p><strong>Drive de origen</strong><small>La medición de Drive solo suma metadatos del origen; no prueba copias en destino.</small></p></div></div>
 <p class="hint" id="verificationResult">La verificación no se ha ejecutado.</p>
-<button class="outline" id="verifyButton" type="button" disabled>Registrar revisión manual</button>
-<div class="callout warning"><strong>La confirmación humana es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático. Dexter nunca borra tus originales.</p></div>
+<button class="outline" id="verifyButton" type="button" disabled>Confirmar mi revisión</button>
+<div class="callout warning"><strong>La confirmación es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático. Dexter nunca borra tus originales.</p></div>
 </section>
 
 <!-- VISTA: FINAL -->
 <section class="wizard-page view" data-view="final" data-step="5" aria-label="Finalizar" hidden>
-<div class="finish-mark">✓</div><p class="eyebrow">RECORRIDO COMPLETADO</p><h3>Tu guía Dexter está lista</h3><p class="page-lede">Has llegado al final del recorrido. Puedes volver a revisar las cuentas o abrir Google Fotos para comprobar el estado real del uso compartido.</p><div class="finish-summary"><strong>Estado del asistente</strong><span id="finishState">Guía completada · revisión manual pendiente</span></div><div class="actiongrid"><button class="outline" id="finishSourcePhotos" type="button">Abrir Google Fotos ↗</button><button class="outline" id="restartWizard" type="button">Volver al inicio</button></div></section>
+<div class="finish-mark">✓</div><p class="eyebrow">RECORRIDO COMPLETADO</p><h3>Tu guía Dexter está lista</h3><p class="page-lede">Has llegado al final del recorrido. Puedes volver a revisar las cuentas o abrir Google Fotos para comprobar el estado real del uso compartido.</p><div class="finish-summary"><strong>Estado del asistente</strong><span id="finishState">Guía completada · revisión pendiente de confirmar</span></div><div class="actiongrid"><button class="outline" id="finishSourcePhotos" type="button">Abrir Google Fotos ↗</button><button class="outline" id="restartWizard" type="button">Volver al inicio</button></div></section>
 
 <div class="wizard-nav"><button class="back-button" id="wizardBack" type="button" disabled>← Volver</button><button class="primary next-button" id="wizardNext" type="button">Comenzar <span>→</span></button></div>
 </section>
@@ -162,13 +230,13 @@
 <section class="panel view" id="view-analisis" data-view="analisis" hidden>
 <p class="eyebrow">ANÁLISIS DE VIABILIDAD · HONESTO</p><h2>Qué hace Dexter y qué no hace</h2>
 <div class="analysis-grid">
-<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión manual.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
-<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni automática ni manualmente desde la app.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación.</li><li>No mide la biblioteca de Fotos ni el Drive de la cuenta de destino.</li></ul></article>
+<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión en el asistente.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
+<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni de forma automática ni desde la app.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación.</li><li>No mide la biblioteca de Fotos ni el Drive de la cuenta de destino.</li></ul></article>
 </div>
 <p class="hint">Para una copia automática y verificada harían falta permisos de lectura en el origen y de escritura en el destino, un trabajador fuera de Vercel que copie archivo por archivo y una verificación por tamaño y hash antes de pensar en borrar. Eso es un proyecto aparte, no esta guía.</p>
 </section>
 
-<section class="panel safety"><span class="safetyicon">✓</span><div><h3>Seguridad primero</h3><p>Dexter no descarga, transfiere ni elimina tus fotos. Nunca muestra GB liberados ficticios. La verificación no habilita el borrado automático de originales.</p></div></section>
+<section class="panel safety"><span class="safetyicon">✓</span><div><h3>Seguridad primero</h3><p>Dexter te guía paso a paso y solo muestra lo que realmente mide. Tus fotos y archivos se mueven solo cuando tú lo haces en Google; nada se borra solo y la verificación no habilita el borrado de originales.</p></div></section>
 <footer>DEXTER GOOGLE LLENO SOLUTION · PRIVACIDAD POR DISEÑO</footer><p id="statusMessage" role="status" aria-live="polite" class="status"></p>
 </main>
 </div>
