@@ -2,61 +2,145 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#03120b"><meta name="description" content="Dexter Google Lleno Solution: asistente guiado para configurar Google Fotos Partner Sharing con seguridad.">
+<meta name="theme-color" content="#03120b"><meta name="description" content="Dexter Google Lleno Solution: asistente guiado para pasar tus fotos y archivos de una cuenta de Google a otra, paso a paso y sin promesas falsas.">
 <title>Dexter Google Lleno Solution</title>
 <link rel="icon" type="image/jpeg" href="./dexter-icon.jpg"><link rel="apple-touch-icon" href="./dexter-icon.jpg">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-<header class="topbar"><a class="brand" href="#" aria-label="Dexter inicio"><img src="./dexter-icon.jpg" alt="" class="brand-logo"><span><strong>DEXTER</strong><small>GOOGLE LLENO SOLUTION</small></span></a><div class="top-actions"><span class="secure"><i></i> CONEXIÓN SEGURA</span><button class="icon-button" id="motionToggle" type="button" aria-label="Activar o desactivar movimiento" title="Movimiento">✦</button></div></header>
+<header class="topbar"><a class="brand" href="#" data-go="inicio" aria-label="Dexter inicio"><img src="./dexter-icon.jpg" alt="" class="brand-logo"><span><strong>DEXTER</strong><small>GOOGLE LLENO SOLUTION</small></span></a><div class="top-actions"><span class="secure"><i></i> CONEXIÓN SEGURA</span><button class="icon-button" id="motionToggle" type="button" aria-label="Activar o desactivar movimiento" title="Movimiento">✦</button></div></header>
+
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación principal">
+<button type="button" data-go="inicio" class="nav-item active">⌂<span>Inicio</span></button>
+<button type="button" data-go="sesion" class="nav-item">◉<span>Sesión</span></button>
+<button type="button" data-go="cuentas" class="nav-item">◈<span>Cuentas</span></button>
+<button type="button" data-go="transferir" class="nav-item">⇄<span>Transferir</span></button>
+<button type="button" data-go="verificar" class="nav-item">✓<span>Verificar</span></button>
+<button type="button" data-go="final" class="nav-item">★<span>Final</span></button>
+<button type="button" data-go="planes" class="nav-item">◆<span>Planes</span></button>
+<button type="button" data-go="ajustes" class="nav-item">✧<span>Ajustes</span></button>
+<button type="button" data-go="analisis" class="nav-item">◎<span>Análisis</span></button>
+</nav>
+
 <main class="app-shell">
-<section class="hero-strip">
-<div class="hero-copy"><p class="eyebrow">ASISTENTE INTELIGENTE · PRIVACIDAD POR DISEÑO</p><h1>Recupera tu espacio.<br><span>Protege tus recuerdos.</span></h1><p>Dexter te guía paso a paso. Tú mantienes el control de tus cuentas y de cada decisión.</p><a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.3.0/dexter-google-lleno-v0.3.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.3.0 · Sin Play Store · Instala y listo</span></a><p class="android-download-note">La descarga directa se activa al publicar la release v0.3.0. Mientras tanto, este enlace devuelve 404.</p></div>
+<!-- Tus dos cuentas, siempre visibles -->
+<section class="accounts-strip" aria-label="Estado de tus cuentas">
+<article class="account-circle source" id="circleSource">
+<div class="ring" aria-hidden="true"><span>1</span></div>
+<div class="circle-info"><strong>Cuenta 1 · Origen</strong><p id="sourceConnection">No conectada</p><small>Comparte sus fotos y archivos</small></div>
+</article>
+<article class="account-circle dest" id="circleDest">
+<div class="ring" aria-hidden="true"><span>2</span></div>
+<div class="circle-info"><strong>Cuenta 2 · Destino</strong><p id="destinationConnection">No conectada</p><small>Recibe y guarda los elementos</small></div>
+</article>
+</section>
+
+<!-- ============ PANEL DEL RECORRIDO (vistas de flujo) ============ -->
+<section class="panel wizard" id="flowPanel">
+<div class="wizard-top"><div><p class="eyebrow">TU RECORRIDO DEXTER</p><h2 id="stepHeading">Bienvenido a tu nueva bóveda</h2></div><span class="step-counter" id="stepCounter">01 / 06</span></div>
+<div class="progress-track"><span id="wizardProgress"></span></div>
+<nav class="step-rail" id="stepRail" aria-label="Progreso del asistente"><span class="current" data-go="inicio"><b>1</b><small>Inicio</small></span><span data-go="sesion"><b>2</b><small>Sesión</small></span><span data-go="cuentas"><b>3</b><small>Cuentas</small></span><span data-go="transferir"><b>4</b><small>Transferir</small></span><span data-go="verificar"><b>5</b><small>Revisar</small></span><span data-go="final"><b>6</b><small>Final</small></span></nav>
+
+<!-- VISTA: INICIO -->
+<section class="wizard-page view active" data-view="inicio" data-step="0" aria-label="Inicio">
+<div class="hero-strip">
+<div class="hero-copy"><p class="eyebrow">ASISTENTE INTELIGENTE · PRIVACIDAD POR DISEÑO</p><h1>Recupera tu espacio.<br><span>Protege tus recuerdos.</span></h1><p>Dexter te guía paso a paso para pasar tus fotos y archivos de una cuenta de Google a otra. Tú haces los pasos en Google; Dexter no copia ni borra por ti.</p><a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.3.0/dexter-google-lleno-v0.3.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.3.0 · Sin Play Store · Instala y listo</span></a><p class="android-download-note">Descarga directa desde la release v0.3.0 en GitHub.</p></div>
 <div class="hero-carousel" aria-label="Beneficios de Dexter"><div class="carousel-track" id="featureTrack">
 <article class="feature-slide"><b>01 / SEGURO</b><span class="feature-icon">⌁</span><strong>Conexión protegida</strong><small>Tus credenciales permanecen bajo control.</small></article>
 <article class="feature-slide"><b>02 / GUIADO</b><span class="feature-icon">⇢</span><strong>Un paso a la vez</strong><small>Instrucciones claras sin saturar la pantalla.</small></article>
 <article class="feature-slide"><b>03 / TRANSPARENTE</b><span class="feature-icon">◈</span><strong>Sin falsas promesas</strong><small>Sin copias ni GB inventados.</small></article>
 </div><div class="carousel-controls"><button id="featurePrev" type="button" aria-label="Anterior">‹</button><div class="carousel-dots" id="featureDots"><button class="active" type="button" aria-label="Beneficio 1"></button><button type="button" aria-label="Beneficio 2"></button><button type="button" aria-label="Beneficio 3"></button></div><button id="featureNext" type="button" aria-label="Siguiente">›</button></div></div>
+</div>
+<div class="next-step"><strong>Tu siguiente paso:</strong> <span id="nextStep">Inicia sesión con Google para empezar.</span></div>
+<div class="quick-grid" aria-label="Acceso rápido">
+<button type="button" class="quick-card" data-go="sesion"><span class="quick-icon">◉</span><strong>Sesión</strong><small>Inicia sesión en Dexter</small><em class="badge" id="sesionBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="cuentas"><span class="quick-icon">◈</span><strong>Cuentas</strong><small>Origen y destino</small><em class="badge" id="cuentasBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">⇄</span><strong>Transferir</strong><small>Guía de copia en Google</small><em class="badge" id="transferirBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">✓</span><strong>Verificar</strong><small>Revisión manual</small><em class="badge" id="verificarBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="planes"><span class="quick-icon">◆</span><strong>Planes</strong><small>Premium y cupones</small><em class="badge" id="planesBadge">Gratuito</em></button>
+<button type="button" class="quick-card" data-go="analisis"><span class="quick-icon">◎</span><strong>Análisis</strong><small>Qué hace y qué no hace Dexter</small><em class="badge">Honesto</em></button>
+</div>
+<div class="callout"><strong>Guiado, no automático.</strong><p>Dexter te muestra cada paso y abre las pantallas oficiales de Google, pero eres tú quien invita, acepta y guarda. No hay copia automática ni liberación instantánea: lo que veas en Google Fotos y Drive es lo real.</p></div>
 </section>
-<section class="wizard panel">
-<div class="wizard-top"><div><p class="eyebrow">TU RECORRIDO DEXTER</p><h2 id="stepHeading">Bienvenido a tu nueva bóveda</h2></div><span class="step-counter" id="stepCounter">01 / 06</span></div>
-<div class="progress-track"><span id="wizardProgress"></span></div>
-<nav class="step-rail" id="stepRail" aria-label="Progreso del asistente"><span class="current"><b>1</b><small>Inicio</small></span><span><b>2</b><small>Sesión</small></span><span><b>3</b><small>Cuentas</small></span><span><b>4</b><small>Compartir</small></span><span><b>5</b><small>Revisar</small></span><span><b>6</b><small>Final</small></span></nav>
-<section class="wizard-page active" data-step="0" aria-label="Bienvenida">
-<div class="welcome-layout"><div class="mascot-card"><img src="./dexter-icon.jpg" alt="Mascota Dexter con capucha y laptop"><span>DEXTER // ONLINE</span></div><div class="page-copy"><p class="eyebrow">BIENVENIDO</p><h3>Tu almacenamiento,<br><em>bajo control.</em></h3><p>Vamos a preparar el uso de Google Fotos Partner Sharing entre dos cuentas. El asistente te mostrará una pantalla por etapa.</p><ul class="check-list"><li>Conecta tu sesión de forma segura.</li><li>Identifica cuenta de origen y destino.</li><li>Configura el uso compartido directamente en Google Fotos.</li></ul></div></div>
-</section>
-<section class="wizard-page" data-step="1" aria-label="Inicio de sesión" hidden>
+
+<!-- VISTA: SESIÓN -->
+<section class="wizard-page view" data-view="sesion" data-step="1" aria-label="Inicio de sesión" hidden>
 <div class="center-page"><div class="round-icon">G</div><p class="eyebrow">AUTENTICACIÓN</p><h3>Conecta tu sesión Dexter</h3><p>Inicia sesión con Google para guardar el progreso de esta guía. Después podrás autorizar por separado las dos cuentas de Google Fotos.</p><button class="primary" id="googleSignInButton" type="button"><span class="google-g">G</span> Continuar con Google</button><button class="textbutton" id="signOutButton" type="button" hidden>Cerrar sesión</button><p class="hint" id="authState" role="status">Tu sesión de la aplicación aún no está conectada.</p></div>
 </section>
-<section class="wizard-page" data-step="2" aria-label="Cuentas" hidden>
-<p class="eyebrow">PASO 02 · CUENTAS</p><h3>Prepara las dos bóvedas</h3><p class="page-lede">Conecta la cuenta que comparte y la cuenta que guardará los elementos mediante Partner Sharing.</p>
-<div class="account-grid"><article class="account source"><div class="account-number">01</div><div class="accountinfo"><strong>Cuenta de origen</strong><p id="sourceConnection">No conectada</p><small>Biblioteca que se compartirá</small></div><button class="outline" id="sourceConnect" type="button">Conectar</button></article><article class="account dest"><div class="account-number">02</div><div class="accountinfo"><strong>Cuenta de destino</strong><p id="destinationConnection">No conectada</p><small>Cuenta que guardará elementos</small></div><button class="outline" id="destinationConnect" type="button">Conectar</button></article></div>
-<p class="hint">Puedes volver a conectar cualquiera de las cuentas. La autorización se realiza en Google.</p>
+
+<!-- VISTA: CUENTAS -->
+<section class="wizard-page view" data-view="cuentas" data-step="2" aria-label="Cuentas" hidden>
+<p class="eyebrow">PASO 02 · CUENTAS</p><h3>Prepara las dos cuentas</h3><p class="page-lede">Conecta la cuenta que comparte y la cuenta que guardará los elementos mediante Partner Sharing.</p>
+<div class="account-grid"><article class="account source"><div class="account-number">01</div><div class="accountinfo"><strong>Cuenta de origen</strong><p>La biblioteca que se compartirá</p><small>Autoriza en Google con el correo de la cuenta llena.</small></div><button class="outline" id="sourceConnect" type="button">Conectar</button></article><article class="account dest"><div class="account-number">02</div><div class="accountinfo"><strong>Cuenta de destino</strong><p>La cuenta que guardará elementos</p><small>Autoriza en Google con el correo de la cuenta vacía.</small></div><button class="outline" id="destinationConnect" type="button">Conectar</button></article></div>
+<p class="hint">Puedes volver a conectar cualquiera de las cuentas. La autorización se realiza en Google. El estado de cada cuenta se ve siempre arriba, en los dos círculos.</p>
+<div class="actiongrid"><button class="outline" id="openSourcePhotos" type="button">Abrir Google Fotos · origen ↗</button><button class="outline" id="openDestinationPhotos" type="button">Abrir ajustes · destino ↗</button></div>
 </section>
-<section class="wizard-page" data-step="3" aria-label="Configurar Partner Sharing" hidden>
-<p class="eyebrow">PASO 03 · GOOGLE FOTOS</p><h3>Activa Compartir con colaborador</h3><p class="page-lede">Completa la configuración en la aplicación oficial de Google Fotos. Dexter no puede aceptar invitaciones ni activar esta función por ti.</p>
+
+<!-- VISTA: TRANSFERIR -->
+<section class="wizard-page view" data-view="transferir" data-step="3" aria-label="Transferir guiado" hidden>
+<p class="eyebrow">PASO 03 · COPIA GUIADA</p><h3>Transfiere, paso a paso</h3><p class="page-lede">Elige una ruta y sigue los pasos en las pantallas oficiales de Google. Dexter no copia archivos por ti: te guía y registra que iniciaste la configuración.</p>
+
 <div class="instruction-carousel"><div class="instruction-track" id="instructionTrack">
 <article class="instruction-slide"><span>01</span><div class="instruction-symbol">▣</div><h4>Abre Google Fotos</h4><p>En la Cuenta 1, entra a Configuración de Fotos y abre Compartir con colaborador.</p></article>
 <article class="instruction-slide"><span>02</span><div class="instruction-symbol">⇄</div><h4>Invita a la Cuenta 2</h4><p>Selecciona el correo de destino y el alcance de fotos que quieres compartir.</p></article>
 <article class="instruction-slide"><span>03</span><div class="instruction-symbol">▤</div><h4>Acepta en destino</h4><p>En la Cuenta 2, acepta la invitación y configura Guardar en tu cuenta.</p></article>
 </div><div class="carousel-controls"><button id="instructionPrev" type="button" aria-label="Instrucción anterior">‹</button><div class="carousel-dots" id="instructionDots"><button class="active" type="button" aria-label="Instrucción 1"></button><button type="button" aria-label="Instrucción 2"></button><button type="button" aria-label="Instrucción 3"></button></div><button id="instructionNext" type="button" aria-label="Instrucción siguiente">›</button></div></div>
-<div class="actiongrid"><button class="outline" id="openSourcePhotos" type="button">Abrir Google Fotos · origen ↗</button><button class="outline" id="openDestinationPhotos" type="button">Abrir ajustes · destino ↗</button></div>
+
+<article class="guide-route">
+<h4>Ruta A · Google Fotos (Partner Sharing)</h4>
+<p class="guide-note">Para fotos y videos. Los elementos guardados en destino no cuentan contra su cuota mientras el origen siga compartiéndolos, pero pueden dejar de verse si el origen deja de compartir.</p>
+<label class="guide-step"><input type="checkbox" data-guide="fotos-1"><span><strong>1.</strong> En la <strong>Cuenta 1 (origen)</strong>, abre <a href="https://photos.google.com/settings/sharing" target="_blank" rel="noopener noreferrer">photos.google.com/settings/sharing</a> y entra a <strong>Compartir con colaborador</strong>.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="fotos-2"><span><strong>2.</strong> Invita a la <strong>Cuenta 2</strong> con su correo y elige el alcance: todas las fotos o solo de ciertas personas.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="fotos-3"><span><strong>3.</strong> Cambia a la <strong>Cuenta 2 (destino)</strong>, abre la invitación en <a href="https://photos.google.com/settings/sharing" target="_blank" rel="noopener noreferrer">Ajustes de uso compartido</a> y <strong>acéptala</strong>.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="fotos-4"><span><strong>4.</strong> En la Cuenta 2, activa <strong>Guardar en tu cuenta</strong> para que los elementos se guarden en su biblioteca.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="fotos-5"><span><strong>5.</strong> Revisa en Google Fotos de la Cuenta 2 que las fotos y videos aparecen y se abren.</span></label>
+</article>
+
+<article class="guide-route">
+<h4>Ruta B · Google Drive (carpetas y archivos)</h4>
+<p class="guide-note">Para documentos, PDF, ZIP y cualquier archivo de Drive.</p>
+<label class="guide-step"><input type="checkbox" data-guide="drive-1"><span><strong>1.</strong> En la <strong>Cuenta 1 (origen)</strong>, abre <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer">drive.google.com</a>, selecciona la carpeta o los archivos, clic derecho → <strong>Compartir</strong> → escribe el correo de la Cuenta 2 → <strong>Enviar</strong>.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="drive-2"><span><strong>2.</strong> Cambia a la <strong>Cuenta 2 (destino)</strong> y abre <strong>Compartido conmigo</strong> en Drive: ahí verás lo que te compartieron.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="drive-3"><span><strong>3.</strong> Elige qué hacer con cada elemento: <strong>«Añadir a mi unidad»</strong> solo crea un acceso (sigue dependiendo del origen) o <strong>«Hacer una copia»</strong>, que crea una copia real en tu cuenta.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="drive-4"><span><strong>4.</strong> Recuerda: <strong>«Hacer una copia» sí cuenta contra la cuota de la Cuenta 2</strong> (15 GB gratis). Si copias mucho, la cuenta destino también se puede llenar.</span></label>
+<label class="guide-step"><input type="checkbox" data-guide="drive-5"><span><strong>5.</strong> Comprueba en Drive de la Cuenta 2 que los archivos se ven, se abren y, si hiciste copias, están en «Mi unidad».</span></label>
+</article>
+
+<div class="scan-panel">
+<h4>Medir mi Drive de origen (antes y después)</h4>
+<p>Dexter puede leer los metadatos de Drive de tu cuenta de origen (nombres y tamaños, sin descargar archivos) y sumarlos. Mídelo antes de empezar y otra vez al terminar para comparar. <strong>Solo mide la cuenta de origen</strong>: el escaneo no puede medir la cuenta de destino ni las bibliotecas de Google Fotos.</p>
+<div class="actiongrid"><button class="outline" id="scanDriveBtn" type="button">Medir mi Drive de origen</button><button class="outline" id="scanSaveBefore" type="button">Guardar como ANTES</button><button class="outline" id="scanSaveAfter" type="button">Guardar como DESPUÉS</button></div>
+<p class="scan-result" id="scanResult" role="status">Aún no hay ninguna medición.</p>
+<p class="scan-compare"><span>Antes: <strong id="scanBefore">—</strong></span><span>Después: <strong id="scanAfter">—</strong></span></p>
+</div>
+
 <div class="callout"><strong>Importante</strong><p>Partner Sharing no es una copia independiente tradicional. Los elementos guardados pueden seguir dependiendo del uso compartido y no cuentan contra la cuota del destino mientras el origen continúe compartiéndolos.</p></div>
 <button class="primary" id="startPartnerSharing" type="button">Registrar que inicié la configuración</button>
+<div id="jobPanel" hidden><p><strong>Registro:</strong> <code id="jobId"></code></p><p id="jobState">Pendiente</p><p class="hint">Registro guardado. La configuración real se hace en Google Fotos; no se copian archivos a través de Vercel.</p></div>
 </section>
-<section class="wizard-page" data-step="4" aria-label="Verificación" hidden>
+
+<!-- VISTA: VERIFICAR -->
+<section class="wizard-page view" data-view="verificar" data-step="4" aria-label="Verificación" hidden>
 <p class="eyebrow">PASO 04 · REVISIÓN</p><h3>Verifica antes de continuar</h3><p class="page-lede">La aplicación puede registrar tu revisión, pero Google Fotos no ofrece aquí un inventario completo que demuestre que ambas bibliotecas son idénticas.</p>
-<div class="security-checks"><div><span>✓</span><p><strong>Conexión de la aplicación</strong><small>Estado de sesión y cuentas vinculadas.</small></p></div><div><span>!</span><p><strong>Partner Sharing</strong><small>Debes confirmar manualmente que la invitación fue aceptada.</small></p></div><div><span>!</span><p><strong>Biblioteca destino</strong><small>Revisa fotos y videos directamente en Google Fotos.</small></p></div></div>
-<div id="jobPanel" hidden><p><strong>Registro:</strong> <code id="jobId"></code></p><p id="jobState">Pendiente</p><p class="hint" id="verificationResult">La verificación no se ha ejecutado.</p><button class="outline" id="verifyButton" type="button">Registrar revisión manual</button></div>
-<div class="callout warning"><strong>La confirmación humana es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático.</p></div>
+<div class="security-checks"><div><span>✓</span><p><strong>Conexión de la aplicación</strong><small>Estado de sesión y cuentas vinculadas.</small></p></div><div><span>!</span><p><strong>Partner Sharing</strong><small>Debes confirmar manualmente que la invitación fue aceptada.</small></p></div><div><span>!</span><p><strong>Biblioteca destino</strong><small>Revisa fotos y videos directamente en Google Fotos.</small></p></div><div><span>!</span><p><strong>Drive de origen</strong><small>La medición de Drive solo suma metadatos del origen; no prueba copias en destino.</small></p></div></div>
+<p class="hint" id="verificationResult">La verificación no se ha ejecutado.</p>
+<button class="outline" id="verifyButton" type="button" disabled>Registrar revisión manual</button>
+<div class="callout warning"><strong>La confirmación humana es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático. Dexter nunca borra tus originales.</p></div>
 </section>
-<section class="wizard-page" data-step="5" aria-label="Finalizar" hidden>
+
+<!-- VISTA: FINAL -->
+<section class="wizard-page view" data-view="final" data-step="5" aria-label="Finalizar" hidden>
 <div class="finish-mark">✓</div><p class="eyebrow">RECORRIDO COMPLETADO</p><h3>Tu guía Dexter está lista</h3><p class="page-lede">Has llegado al final del recorrido. Puedes volver a revisar las cuentas o abrir Google Fotos para comprobar el estado real del uso compartido.</p><div class="finish-summary"><strong>Estado del asistente</strong><span id="finishState">Guía completada · revisión manual pendiente</span></div><div class="actiongrid"><button class="outline" id="finishSourcePhotos" type="button">Abrir Google Fotos ↗</button><button class="outline" id="restartWizard" type="button">Volver al inicio</button></div></section>
+
 <div class="wizard-nav"><button class="back-button" id="wizardBack" type="button" disabled>← Volver</button><button class="primary next-button" id="wizardNext" type="button">Comenzar <span>→</span></button></div>
 </section>
-<section class="panel pricing" id="subscription">
+
+<!-- ============ VISTA: PLANES ============ -->
+<section class="panel pricing view" id="view-planes" data-view="planes" hidden>
  <div class="pricing-head"><p class="eyebrow">DEXTER PREMIUM</p><h2>Elige tu nivel de libertad</h2><p>Más capacidad y herramientas para gestionar tu espacio.</p></div>
+ <a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.3.0/dexter-google-lleno-v0.3.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.3.0 · Sin Play Store · Instala y listo</span></a>
  <div class="current-plan"><span>Tu plan actual</span><strong id="billingPlan">Plan gratuito</strong><small id="billingUsage">Incluye hasta 2 GB</small></div>
  <div class="plans-grid">
   <article class="plan-card"><span class="plan-kicker">FLEXIBLE</span><h3>Mensual</h3><div class="plan-price">$129 <small>MXN / mes</small></div><ul><li>Funciones Premium sin límite</li><li>Funciones Premium</li><li>Cancela cuando quieras</li></ul><button class="primary" data-plan="premium_monthly">Elegir mensual</button></article>
@@ -66,9 +150,36 @@
  <p id="billingStatus" class="billing-status" role="status" aria-live="polite">Inicia sesión para consultar o cambiar tu plan.</p>
  <p class="billing-legal">Los pagos se procesan de forma segura en Mercado Pago. El plan mensual tiene renovación automática; el plan de por vida es un único cobro.</p>
 </section>
-\n<section class="panel personalize"><div class="personalize-head"><div><p class="eyebrow">TU EXPERIENCIA</p><h2>Personaliza Dexter</h2><p>Elige el acento visual y el movimiento de la interfaz.</p></div><span class="personalize-icon">✧</span></div><div class="theme-options" role="group" aria-label="Tema de color"><button class="theme-choice active" data-theme="green" type="button"><i class="swatch green"></i><span>Matrix Green</span></button><button class="theme-choice" data-theme="cyan" type="button"><i class="swatch cyan"></i><span>Cyber Cyan</span></button><button class="theme-choice" data-theme="violet" type="button"><i class="swatch violet"></i><span>Neon Violet</span></button></div><label class="motion-setting"><span><strong>Animaciones y carruseles</strong><small>Movimientos suaves entre etapas</small></span><input id="motionPreference" type="checkbox" checked><b class="switch"></b></label></section>
+
+<!-- ============ VISTA: AJUSTES ============ -->
+<section class="panel personalize view" id="view-ajustes" data-view="ajustes" hidden>
+<div class="personalize-head"><div><p class="eyebrow">TU EXPERIENCIA</p><h2>Personaliza Dexter</h2><p>Elige el acento visual y el movimiento de la interfaz.</p></div><span class="personalize-icon">✧</span></div>
+<div class="theme-options" role="group" aria-label="Tema de color"><button class="theme-choice active" data-theme="green" type="button"><i class="swatch green"></i><span>Matrix Green</span></button><button class="theme-choice" data-theme="cyan" type="button"><i class="swatch cyan"></i><span>Cyber Cyan</span></button><button class="theme-choice" data-theme="violet" type="button"><i class="swatch violet"></i><span>Neon Violet</span></button></div>
+<label class="motion-setting"><span><strong>Animaciones y carruseles</strong><small>Movimientos suaves entre etapas</small></span><input id="motionPreference" type="checkbox" checked><b class="switch"></b></label>
+</section>
+
+<!-- ============ VISTA: ANÁLISIS ============ -->
+<section class="panel view" id="view-analisis" data-view="analisis" hidden>
+<p class="eyebrow">ANÁLISIS DE VIABILIDAD · HONESTO</p><h2>Qué hace Dexter y qué no hace</h2>
+<div class="analysis-grid">
+<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión manual.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
+<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni automática ni manualmente desde la app.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación.</li><li>No mide la biblioteca de Fotos ni el Drive de la cuenta de destino.</li></ul></article>
+</div>
+<p class="hint">Para una copia automática y verificada harían falta permisos de lectura en el origen y de escritura en el destino, un trabajador fuera de Vercel que copie archivo por archivo y una verificación por tamaño y hash antes de pensar en borrar. Eso es un proyecto aparte, no esta guía.</p>
+</section>
+
 <section class="panel safety"><span class="safetyicon">✓</span><div><h3>Seguridad primero</h3><p>Dexter no descarga, transfiere ni elimina tus fotos. Nunca muestra GB liberados ficticios. La verificación no habilita el borrado automático de originales.</p></div></section>
 <footer>DEXTER GOOGLE LLENO SOLUTION · PRIVACIDAD POR DISEÑO</footer><p id="statusMessage" role="status" aria-live="polite" class="status"></p>
 </main>
+</div>
+
+<nav class="bottombar" aria-label="Navegación inferior">
+<button type="button" data-go="inicio" class="bottom-item active">⌂<span>Inicio</span></button>
+<button type="button" data-go="cuentas" class="bottom-item">◈<span>Cuentas</span></button>
+<button type="button" data-go="transferir" class="bottom-item">⇄<span>Transferir</span></button>
+<button type="button" data-go="verificar" class="bottom-item">✓<span>Verificar</span></button>
+<button type="button" data-go="planes" class="bottom-item">◆<span>Planes</span></button>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js"></script><script src="./billing.js"></script>
 </body></html>
