@@ -82,7 +82,45 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
  /* Google bloquea Fotos/Drive en iframe (X-Frame-Options: SAMEORIGIN), así que
     cada paso se abre en una ventana emergente centrada, como el login OAuth.
     La app queda detrás con los pasos, el progreso y la confirmación. */
- function openGooglePopup(url,name){
+ /* Custom Tabs en la APK (@capacitor/browser 7.0.5, vendored en
+    ./vendor/capacitor-browser.js): en la app nativa window.Capacitor
+    existe y el plugin se carga solo ahí, perezosamente, al abrir el
+    primer popup. En web no se carga nada y el flujo sigue siendo la
+    ventana emergente centrada de siempre. El cierre del Custom Tab se
+    detecta con el evento browserFinished del plugin, así que el
+    sondeo de .closed que ya existe sigue funcionando igual. Si el
+    plugin no está (APK vieja sin el plugin, o error al cargar), se
+    cae a window.open como hasta ahora. */
+ let browserPluginPromise=null;
+ function loadBrowserPlugin(){
+  if(browserPluginPromise)return browserPluginPromise;
+  /* Sin Capacitor no hay nada que cargar: no se cachea el null, para
+     no cerrar la puerta si el puente aparece después (y para que cada
+     apertura vuelva a comprobarlo, que es una comprobación barata). */
+  if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return Promise.resolve(null);
+  browserPluginPromise=new Promise(resolve=>{
+   const existing=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
+   if(existing){resolve(existing);return}
+   const s=document.createElement("script");
+   s.src="./vendor/capacitor-browser.js";
+   s.onload=()=>resolve((window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser)||null);
+   s.onerror=()=>resolve(null);
+   document.head.appendChild(s);
+  });
+  return browserPluginPromise;
+ }
+ let browserFinishedListener=null;
+ async function openGooglePopup(url,name){
+  const Browser=await loadBrowserPlugin();
+  if(Browser&&Browser.open){
+   try{
+    if(browserFinishedListener){try{await browserFinishedListener.remove()}catch{}browserFinishedListener=null}
+    const handle={closed:false,native:true};
+    browserFinishedListener=await Browser.addListener("browserFinished",()=>{handle.closed=true});
+    await Browser.open({url,toolbarColor:"#06150d"});
+    return handle;
+   }catch(e){/* cae a la ventana emergente web */}
+  }
   const w=Math.min(560,window.screen.width||560),h=Math.min(760,window.screen.height||760);
   const left=Math.max(0,Math.round(((window.screen.width||w)-w)/2));
   const top=Math.max(0,Math.round(((window.screen.height||h)-h)/2));
@@ -104,14 +142,14 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
    }
   },500);
  }
- function openStepPopup(stepEl){
+ async function openStepPopup(stepEl){
   const url=stepEl.dataset.url;
   if(activePopup&&!activePopup.closed){
-   if(popupStepEl===stepEl){try{activePopup.focus()}catch{};return activePopup}
+   if(popupStepEl===stepEl){if(!activePopup.native){try{activePopup.focus()}catch{}}return activePopup}
   }
   const blocked=stepEl.querySelector(".popup-blocked"),ret=stepEl.querySelector(".step-return");
   if(blocked)blocked.hidden=true;if(ret)ret.hidden=true;
-  activePopup=openGooglePopup(url,"dexterGoogle");
+  activePopup=await openGooglePopup(url,"dexterGoogle");
   if(!activePopup){
    if(blocked)blocked.hidden=false;
    status("La ventana emergente fue bloqueada. Pulsa «Volver a intentar» o permite ventanas emergentes para este sitio.");
@@ -404,13 +442,13 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
    }
   },500);
  }
- function openReleasePopup(kind){
+ async function openReleasePopup(kind){
   releaseKind=kind;
   const url=kind==="drive"?"https://drive.google.com/drive/my-drive":"https://photos.google.com";
   const blocked=$("heavyReleaseBlocked"),ret=$("heavyReleaseReturn");
   if(blocked)blocked.hidden=true;if(ret)ret.hidden=true;
-  if(releasePopup&&!releasePopup.closed){try{releasePopup.focus()}catch{};return}
-  releasePopup=openGooglePopup(url,"dexterGoogle");
+  if(releasePopup&&!releasePopup.closed){if(!releasePopup.native){try{releasePopup.focus()}catch{}}return}
+  releasePopup=await openGooglePopup(url,"dexterGoogle");
   if(!releasePopup){if(blocked)blocked.hidden=false;status("La ventana emergente fue bloqueada. Pulsa «Volver a intentar».");return}
   if(ret){ret.hidden=false;$("heavyReleaseReturnText").textContent="Ventana abierta: libera los archivos en "+(kind==="drive"?"Drive":"Google Fotos")+" y vuelve aquí."}
   watchReleasePopup();
