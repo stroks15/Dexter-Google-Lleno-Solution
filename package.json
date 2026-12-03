@@ -1,6 +1,6 @@
 {
   "name": "dexter-google-lleno-solution",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Metadata-only Google Photos Partner Sharing guide",
@@ -17,7 +17,8 @@
     "mercadopago": "3.6.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": "24.x"
