@@ -345,7 +345,7 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
   if(!canComparePhotos()){$("heavyPhotosStatus").textContent="Conecta las dos cuentas y vuelve a conectarlas para activar la comparación de Fotos (necesita el permiso de lectura de Fotos).";updatePesadosHints();return}
   const btn=$("heavyComparePhotosBtn");btn.disabled=true;$("heavyPhotosStatus").textContent="Comparando fotos y videos de las dos cuentas…";
   try{
-   const fetchAll=async role=>{let items=[],pt="",pages=0;do{const d=await api("/api/migrations/photos?role="+role+"&limit=300"+(pt?"&pageToken="+encodeURIComponent(pt):""));items=items.concat(d.items||[]);pt=d.nextPageToken||"";pages++}while(pt&&pages<3);return items};
+   const fetchAll=async role=>{let items=[],pt="",pages=0;do{const d=await api("/api/migrations/scan?kind=photos&role="+role+"&limit=300"+(pt?"&pageToken="+encodeURIComponent(pt):""));items=items.concat(d.items||[]);pt=d.nextPageToken||"";pages++}while(pt&&pages<3);return items};
    const [s,d]=await Promise.all([fetchAll("source"),fetchAll("destination")]);
    heavyPhotos={source:s,dest:d};
    paintHeavyLists();
