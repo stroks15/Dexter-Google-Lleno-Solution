@@ -10,6 +10,10 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    # El paso "Crear Release" necesita escribir en la release; sin este
+    # permiso, softprops/action-gh-release falla con 403 al generar notas.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -45,7 +49,7 @@ jobs:
       # Caché de Gradle: evita volver a descargar todo Maven Central en
       # cada intento y reduce la probabilidad de 429.
       - name: Caché de Gradle
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
@@ -90,7 +94,7 @@ jobs:
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk dexter-google-lleno-v0.3.0.apk
       - name: Subir APK como artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: dexter-google-lleno-v0.3.0
           path: dexter-google-lleno-v0.3.0.apk
@@ -100,4 +104,3 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dexter-google-lleno-v0.3.0.apk
-          generate_release_notes: true
