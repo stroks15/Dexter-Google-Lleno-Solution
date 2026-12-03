@@ -17,6 +17,7 @@
 <button type="button" data-go="sesion" class="nav-item">◉<span>Sesión</span></button>
 <button type="button" data-go="cuentas" class="nav-item">◈<span>Cuentas</span></button>
 <button type="button" data-go="transferir" class="nav-item">⇄<span>Transferir</span></button>
+<button type="button" data-go="pesados" class="nav-item">▣<span>Pesados</span></button>
 <button type="button" data-go="verificar" class="nav-item">✓<span>Verificar</span></button>
 <button type="button" data-go="final" class="nav-item">★<span>Final</span></button>
 <button type="button" data-go="planes" class="nav-item">◆<span>Planes</span></button>
@@ -59,6 +60,7 @@
 <button type="button" class="quick-card" data-go="cuentas"><span class="quick-icon">◈</span><strong>Cuentas</strong><small>Origen y destino</small><em class="badge" id="cuentasBadge">Pendiente</em></button>
 <button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">⇄</span><strong>Transferir</strong><small>Paso a paso, todo en el asistente</small><em class="badge" id="transferirBadge">Pendiente</em></button>
 <button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">✓</span><strong>Verificar</strong><small>Confirma tu revisión</small><em class="badge" id="verificarBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="pesados"><span class="quick-icon">▣</span><strong>Pesados</strong><small>Los archivos que más ocupan</small><em class="badge" id="pesadosBadge">Pendiente</em></button>
 <button type="button" class="quick-card" data-go="planes"><span class="quick-icon">◆</span><strong>Planes</strong><small>Premium y cupones</small><em class="badge" id="planesBadge">Gratuito</em></button>
 <button type="button" class="quick-card" data-go="analisis"><span class="quick-icon">◎</span><strong>Análisis</strong><small>Qué hace y qué no hace Dexter</small><em class="badge">Honesto</em></button>
 </div>
@@ -75,6 +77,7 @@
 <p class="eyebrow">PASO 02 · CUENTAS</p><h3>Prepara las dos cuentas</h3><p class="page-lede">Conecta la cuenta que comparte y la cuenta que guardará los elementos mediante Partner Sharing.</p>
 <div class="account-grid"><article class="account source"><div class="account-number">01</div><div class="accountinfo"><strong>Cuenta de origen</strong><p>La biblioteca que se compartirá</p><small>Autoriza en Google con el correo de la cuenta llena.</small></div><button class="outline" id="sourceConnect" type="button">Conectar</button></article><article class="account dest"><div class="account-number">02</div><div class="accountinfo"><strong>Cuenta de destino</strong><p>La cuenta que guardará elementos</p><small>Autoriza en Google con el correo de la cuenta vacía.</small></div><button class="outline" id="destinationConnect" type="button">Conectar</button></article></div>
 <p class="hint">Puedes volver a conectar cualquiera de las cuentas. La autorización se realiza en Google. El estado de cada cuenta se ve siempre arriba, en los dos círculos.</p>
+<p class="hint scope-hint" id="pesadosScopeHint" hidden>Para comparar tus archivos más pesados, vuelve a conectar la Cuenta 2: necesita el permiso de lectura que se añadió en esta versión.</p>
 </section>
 
 <!-- VISTA: TRANSFERIR -->
@@ -184,6 +187,8 @@
 <p class="scan-compare"><span>Antes: <strong id="scanBefore">—</strong></span><span>Después: <strong id="scanAfter">—</strong></span></p>
 </div>
 
+<div class="callout"><strong>¿Qué es lo que más pesa?</strong><p>Antes de liberar espacio, mira qué archivos ocupan más en cada cuenta y cuáles ya están en las dos. Dexter los mide y los compara por ti.</p><div class="actiongrid"><button class="outline" type="button" data-go="pesados">Ver mis archivos más pesados →</button></div></div>
+
 <div class="callout"><strong>Importante</strong><p>Partner Sharing no es una copia independiente tradicional. Los elementos guardados pueden seguir dependiendo del uso compartido y no cuentan contra la cuota del destino mientras el origen continúe compartiéndolos.</p></div>
 <button class="primary" id="startPartnerSharing" type="button">Registrar que inicié la configuración</button>
 <div id="jobPanel" hidden><p><strong>Registro:</strong> <code id="jobId"></code></p><p id="jobState">Pendiente</p><p class="hint">Tu avance queda registrado aquí; los pasos se completan en Google Fotos desde el asistente.</p></div>
@@ -193,6 +198,11 @@
 <section class="wizard-page view" data-view="verificar" data-step="4" aria-label="Verificación" hidden>
 <p class="eyebrow">PASO 04 · REVISIÓN</p><h3>Verifica antes de continuar</h3><p class="page-lede">La aplicación puede registrar tu revisión, pero Google Fotos no ofrece aquí un inventario completo que demuestre que ambas bibliotecas son idénticas.</p>
 <div class="security-checks"><div><span>✓</span><p><strong>Conexión de la aplicación</strong><small>Estado de sesión y cuentas vinculadas.</small></p></div><div><span>!</span><p><strong>Partner Sharing</strong><small>Confirma en el asistente que la invitación fue aceptada.</small></p></div><div><span>!</span><p><strong>Biblioteca destino</strong><small>Revisa fotos y videos directamente en Google Fotos.</small></p></div><div><span>!</span><p><strong>Drive de origen</strong><small>La medición de Drive solo suma metadatos del origen; no prueba copias en destino.</small></p></div></div>
+<div class="heavy-match" id="heavyMatchPanel">
+<strong>Archivos más pesados · comparación</strong>
+<p id="heavyMatchText">Aún no has comparado tus archivos más pesados. Hazlo en la vista Pesados y vuelve aquí: el resultado se suma a tu revisión.</p>
+<div class="actiongrid"><button class="outline" type="button" data-go="pesados">Ir a Pesados →</button></div>
+</div>
 <p class="hint" id="verificationResult">La verificación no se ha ejecutado.</p>
 <button class="outline" id="verifyButton" type="button" disabled>Confirmar mi revisión</button>
 <div class="callout warning"><strong>La confirmación es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático. Dexter nunca borra tus originales.</p></div>
@@ -203,6 +213,74 @@
 <div class="finish-mark">✓</div><p class="eyebrow">RECORRIDO COMPLETADO</p><h3>Tu guía Dexter está lista</h3><p class="page-lede">Has llegado al final del recorrido. Puedes volver a revisar las cuentas o abrir Google Fotos para comprobar el estado real del uso compartido.</p><div class="finish-summary"><strong>Estado del asistente</strong><span id="finishState">Guía completada · revisión pendiente de confirmar</span></div><div class="actiongrid"><button class="outline" id="finishSourcePhotos" type="button">Abrir Google Fotos ↗</button><button class="outline" id="restartWizard" type="button">Volver al inicio</button></div></section>
 
 <div class="wizard-nav"><button class="back-button" id="wizardBack" type="button" disabled>← Volver</button><button class="primary next-button" id="wizardNext" type="button">Comenzar <span>→</span></button></div>
+</section>
+
+<!-- ============ VISTA: PESADOS ============ -->
+<section class="panel view" id="view-pesados" data-view="pesados" hidden>
+<p class="eyebrow">LIBERAR ESPACIO · LO QUE MÁS PESA</p>
+<h2>Archivos más pesados</h2>
+<p class="page-lede">Dexter mide lo que ocupa cada archivo de Drive en tus dos cuentas y te muestra los más pesados de cada lado, para que elijas qué liberar primero. Las fotos y videos se comparan por nombre y fecha: Google Fotos no dice cuánto ocupa cada uno.</p>
+
+<p class="hint scope-hint" id="heavyScopeNote" hidden>Para comparar, vuelve a conectar las cuentas en la vista Cuentas: necesitan el permiso de lectura que se añadió en esta versión.</p>
+
+<div class="route-tabs" role="tablist" aria-label="Qué comparar">
+<button type="button" class="route-tab active" data-heavy-tab="drive" role="tab" aria-selected="true">📁 Drive · Por tamaño real</button>
+<button type="button" class="route-tab" data-heavy-tab="fotos" role="tab" aria-selected="false">📷 Fotos · Por nombre y fecha</button>
+</div>
+
+<article id="heavyDrivePanel" data-heavy-panel="drive">
+<div class="actiongrid"><button class="outline" id="heavyCompareDriveBtn" type="button">Medir y comparar Drive</button></div>
+<p class="scan-result" id="heavyDriveStatus" role="status">Aún no hay ninguna comparación de Drive.</p>
+<div class="heavy-cols">
+<div class="heavy-col">
+<div class="heavy-col-head"><strong>Cuenta 1 · Origen</strong><span id="heavySourceTotal">—</span></div>
+<ul class="heavy-list" id="heavySourceList"></ul>
+</div>
+<div class="heavy-col">
+<div class="heavy-col-head"><strong>Cuenta 2 · Destino</strong><span id="heavyDestTotal">—</span></div>
+<ul class="heavy-list" id="heavyDestList"></ul>
+</div>
+</div>
+<p class="hint" id="heavyDriveNote">Se muestran los 50 archivos más pesados de cada cuenta, con su tamaño real y su huella. Los archivos de Google Docs no tienen tamaño ni huella: se comparan solo por nombre.</p>
+</article>
+
+<article id="heavyPhotosPanel" data-heavy-panel="fotos" hidden>
+<div class="actiongrid"><button class="outline" id="heavyComparePhotosBtn" type="button">Comparar fotos y videos</button></div>
+<p class="scan-result" id="heavyPhotosStatus" role="status">Aún no hay ninguna comparación de Fotos.</p>
+<div class="heavy-cols">
+<div class="heavy-col">
+<div class="heavy-col-head"><strong>Cuenta 1 · Origen</strong><span id="heavyPhotosSourceTotal">—</span></div>
+<ul class="heavy-list" id="heavyPhotosSourceList"></ul>
+</div>
+<div class="heavy-col">
+<div class="heavy-col-head"><strong>Cuenta 2 · Destino</strong><span id="heavyPhotosDestTotal">—</span></div>
+<ul class="heavy-list" id="heavyPhotosDestList"></ul>
+</div>
+</div>
+<p class="hint">Google Fotos no dice el tamaño de cada foto o video, así que aquí se comparan por nombre, fecha y dimensiones. La lista muestra las 300 más recientes de cada cuenta.</p>
+</article>
+
+<div class="heavy-summary" id="heavySummary" hidden>
+<strong id="heavySummaryTitle">Comparación lista</strong>
+<p id="heavySummaryText"></p>
+</div>
+
+<div class="heavy-release" id="heavyReleasePanel" hidden>
+<strong>Liberar lo seleccionado</strong>
+<p id="heavyReleaseIntro">Elige arriba qué archivos de la Cuenta 1 quieres liberar. Se abrirá Google en una ventana desde el asistente y lo confirmarás ahí; al volver, Dexter mide cuánto espacio se liberó de verdad.</p>
+<ul class="heavy-list" id="heavyReleaseList"></ul>
+<p class="heavy-warn" id="heavyReleaseWarn" hidden></p>
+<label class="heavy-confirm"><input type="checkbox" id="heavyReleaseAck"> <span>Entiendo que solo voy a liberar archivos que ya se ven en la Cuenta 2. Lo que borre de la Cuenta 1 no se puede recuperar desde aquí.</span></label>
+<div class="actiongrid">
+<button class="primary" id="heavyReleaseDriveBtn" type="button" disabled>Abrir Drive y liberar ↗</button>
+<button class="primary" id="heavyReleasePhotosBtn" type="button" disabled>Abrir Google Fotos y liberar ↗</button>
+</div>
+<div class="step-return" id="heavyReleaseReturn" hidden><p class="return-text" id="heavyReleaseReturnText">Ventana abierta: libera los archivos en Google y vuelve aquí.</p><div class="return-buttons"><button class="primary" id="heavyReleaseConfirm" type="button">✓ Sí, ya lo liberé</button><button class="outline" id="heavyReleaseReopen" type="button">Volver a abrir</button></div></div>
+<div class="popup-blocked" id="heavyReleaseBlocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Google sin tu permiso.</p><button class="outline" id="heavyReleaseRetry" type="button">↻ Volver a intentar</button></div>
+<p class="scan-result" id="heavyFreedResult" role="status"></p>
+</div>
+
+<div class="callout"><strong>Así se libera el espacio.</strong><p>En Drive, mover a la papelera libera el espacio en la medición de inmediato; los archivos quedan 30 días en la papelera de Google. En Fotos, borrar en la Cuenta 1 solo es seguro si el elemento ya se ve en la Cuenta 2: la comparación de arriba te lo dice archivo por archivo.</p></div>
 </section>
 
 <!-- ============ VISTA: PLANES ============ -->
@@ -230,8 +308,8 @@
 <section class="panel view" id="view-analisis" data-view="analisis" hidden>
 <p class="eyebrow">ANÁLISIS DE VIABILIDAD · HONESTO</p><h2>Qué hace Dexter y qué no hace</h2>
 <div class="analysis-grid">
-<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión en el asistente.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
-<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni de forma automática ni desde la app.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación.</li><li>No mide la biblioteca de Fotos ni el Drive de la cuenta de destino.</li></ul></article>
+<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión en el asistente.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Compara los archivos más pesados de las dos cuentas (Drive por tamaño y huella; Fotos por nombre y fecha) y mide cuánto espacio se liberó al volver.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
+<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni de forma automática ni desde la app: la liberación se confirma en las pantallas de Google.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación; la vista Pesados solo compara por nombre y fecha.</li><li>No mide el tamaño de cada foto o video: Google Fotos no da ese dato.</li></ul></article>
 </div>
 <p class="hint">Para una copia automática y verificada harían falta permisos de lectura en el origen y de escritura en el destino, un trabajador fuera de Vercel que copie archivo por archivo y una verificación por tamaño y hash antes de pensar en borrar. Eso es un proyecto aparte, no esta guía.</p>
 </section>

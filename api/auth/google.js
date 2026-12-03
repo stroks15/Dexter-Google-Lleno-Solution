@@ -1,7 +1,13 @@
 import crypto from "node:crypto";
 import {apiError,baseUrl,env,json,method,redisSet,requireUser} from "../_lib/runtime.js";
-const SOURCE_SCOPES=["https://www.googleapis.com/auth/drive.readonly"];
-const TARGET_SCOPES=[];
+/* Scopes de solo lectura. La Cuenta 2 (destino) antes tenía cero permisos
+   (TARGET_SCOPES = []): sin drive.readonly no se puede medir ni comparar
+   nada de su lado. Ningún scope de escritura: la app nunca escribe ni
+   borra por API; la liberación se hace en las pantallas oficiales de
+   Google desde el asistente. Las cuentas ya conectadas deben volver a
+   conectar para otorgar los scopes nuevos (el flujo usa prompt=consent). */
+const SOURCE_SCOPES=["https://www.googleapis.com/auth/drive.readonly","https://www.googleapis.com/auth/photoslibrary.readonly"];
+const TARGET_SCOPES=["https://www.googleapis.com/auth/drive.readonly","https://www.googleapis.com/auth/photoslibrary.readonly"];
 export default async function handler(req,res){
  if(!method(req,res,["POST"]))return;
  try{
