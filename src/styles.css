@@ -65,10 +65,13 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .guide-route{padding:18px;border:1px solid #205b33;border-radius:16px;background:#06150b;margin:18px 0}
 .guide-route h4{font:700 15px Orbitron;margin:0 0 6px;color:var(--neon)}
 .guide-note{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 12px}
-.guide-step{display:flex;gap:11px;align-items:flex-start;padding:11px 4px;border-top:1px solid #183b25;font-size:15px;line-height:1.5;color:#cfe8d4;cursor:pointer}
-.guide-step input{width:19px;height:19px;margin-top:2px;flex:0 0 19px;accent-color:var(--neon);cursor:pointer}
-.guide-step a{color:var(--neon2);overflow-wrap:anywhere}
-.guide-step:has(input:checked) span{opacity:.62;text-decoration:line-through}
+.guide-step{display:block;padding:14px 6px 12px;border-top:1px solid #183b25;font-size:15px;line-height:1.5;color:#cfe8d4}
+.guide-step>input{float:left;width:19px;height:19px;margin:2px 11px 0 0;accent-color:var(--neon);cursor:pointer}
+.guide-step .step-text{display:block;overflow:hidden}
+.guide-step.done .step-text{opacity:.62;text-decoration:line-through}
+.guide-step.locked{opacity:.55}
+.guide-step.current{border:1px solid #2b7140;border-radius:14px;background:#0a2111;margin:10px 0;padding:14px;box-shadow:0 0 18px #2cff6525}
+.guide-step.current .step-text{font-size:16px}
 .scan-panel{padding:18px;border:1px solid #27623a;border-radius:16px;background:#071a0d;margin:18px 0}
 .scan-panel h4{font:700 14px Orbitron;margin:0 0 8px;color:var(--neon)}
 .scan-panel p{color:var(--muted);font-size:14px;line-height:1.55}
@@ -99,4 +102,38 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
  .quick-grid{grid-template-columns:1fr 1fr}
  .account-circle{padding:12px}
  .account-circle .ring{width:54px;height:54px;flex-basis:54px}
+}
+
+/* ===== Rediseño v3: pasos integrados con ventana emergente (2b) ===== */
+.ring-note{display:block;font:700 11px Orbitron;color:var(--neon);margin-top:4px;min-height:0}
+.ring-note:empty{display:none}
+.account-circle.in-progress .ring{animation:ringPulse 2s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 10px #2cff6530}50%{box-shadow:0 0 22px #2cff6570}}
+.guide-progress{padding:13px 15px;border:1px solid #2b7140;border-radius:12px;background:#071b0d;margin:0 0 14px}
+.guide-progress-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#cfe8d4}
+.guide-progress-top strong{color:var(--neon);font-family:Orbitron;font-size:11px;letter-spacing:.5px}
+.guide-progress-track{height:6px;border-radius:8px;background:#142b1b;margin-top:10px;overflow:hidden}
+.guide-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#21c94e,var(--neon));box-shadow:0 0 12px var(--neon);transition:width .45s}
+.route-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.route-tab{padding:13px 10px;border:1px solid #245b35;border-radius:13px;background:#07190d;color:#b7d8bf;font:700 13px Rajdhani;cursor:pointer}
+.route-tab.active{border-color:var(--neon);color:var(--neon);background:#0b2a16;box-shadow:0 0 16px #2cff6530}
+.step-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:13px 0 0 30px}
+.step-actions .primary{width:auto;flex:1 1 200px;min-width:180px;margin:0}
+.step-actions .textbutton{padding:8px 4px}
+.step-return{margin:13px 0 0 30px;padding:13px;border:1px solid #2b7140;border-radius:12px;background:#0a2412}
+.step-return p{margin:0 0 10px;color:#dcffe4;font-size:14px}
+.return-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.return-buttons .primary{width:auto;flex:1 1 160px;margin:0}
+.return-buttons .outline{margin:0}
+.popup-blocked{margin:13px 0 0 30px;padding:13px;border:1px solid #846a24;border-radius:12px;background:#241d09}
+.popup-blocked p{margin:0 0 10px;color:#ffe58b;font-size:14px;line-height:1.5}
+.popup-blocked .outline{margin:0}
+.route-complete{padding:18px;border:1px solid var(--neon);border-radius:16px;background:linear-gradient(145deg,#0a2a16,#06120a);margin:18px 0;box-shadow:0 0 22px #2cff6525}
+.route-complete strong{font:700 14px Orbitron;color:var(--neon)}
+.route-complete p{color:#cfe8d4;font-size:14px;line-height:1.55;margin:8px 0 12px}
+.route-complete .actiongrid{margin:0}
+@media(max-width:720px){
+ .step-actions,.step-return,.popup-blocked{margin-left:0}
+ .step-actions .primary{flex-basis:100%}
+ .route-tabs{grid-template-columns:1fr}
 }
