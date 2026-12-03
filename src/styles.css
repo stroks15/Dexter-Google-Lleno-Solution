@@ -31,8 +31,72 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .coupon-row{margin-top:22px;padding-top:18px;border-top:1px solid #1a4529}.coupon-row label{display:block;font:700 11px Orbitron;margin-bottom:9px}.coupon-row>div{display:flex;gap:8px}.coupon-row input{min-width:0;flex:1;border:1px solid #326541;border-radius:9px;background:#020a06;color:var(--text);padding:12px;font:600 13px Rajdhani;outline:none}.coupon-row input:focus{border-color:var(--neon);box-shadow:0 0 12px #31ff5b30}.coupon-row small{display:block;color:var(--muted);margin-top:8px;font-size:12px}.billing-status{color:var(--neon2);font-size:13px;min-height:18px}.billing-legal{color:#789982;font-size:11px;line-height:1.5}
 @media(max-width:650px){.plans-grid{grid-template-columns:1fr}.plan-card{padding:17px}.current-plan small{width:100%;margin-left:0}.coupon-row>div{flex-wrap:wrap}.coupon-row .outline{flex:0 0 auto}}
 
-/* Descarga directa de la APK Android v0.3.0 */
-.android-download{display:flex;flex-direction:column;gap:4px;margin-top:18px;padding:14px 16px;border:1px solid var(--neon);border-radius:14px;background:linear-gradient(110deg,#087d2d,#14c94b 55%,#087d2d);color:#001b08;text-decoration:none;box-shadow:0 0 18px #2cff6540}
-.android-download-title{font:800 14px Orbitron,sans-serif;letter-spacing:.3px}
-.android-download-sub{font:600 12px Rajdhani,sans-serif}
-.android-download-note{color:var(--muted);font-size:12px;margin:8px 0 0}
+/* ===== Rediseño v2: vistas dedicadas, cuentas siempre visibles ===== */
+.layout{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:76px;flex:0 0 172px;display:flex;flex-direction:column;gap:6px;padding:30px 0 30px 18px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#9db8a4;font:700 13px Rajdhani;cursor:pointer;text-align:left}
+.nav-item span{font-size:15px}
+.nav-item.active{color:var(--neon);border-color:#245b35;background:#07190d;box-shadow:0 0 14px #2cff6530}
+.bottombar{display:none}
+.app-shell{flex:1;min-width:0}
+.accounts-strip{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 4px}
+.account-circle{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #245c35;border-radius:16px;background:linear-gradient(145deg,#0b2413,#06120a)}
+.account-circle.dest{border-color:#28634c;background:linear-gradient(145deg,#0a241a,#06120a)}
+.account-circle .ring{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#3a5a44 0 100%);position:relative}
+.account-circle .ring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#07190d}
+.account-circle .ring span{position:relative;font:800 20px Orbitron;color:#7d9c86}
+.account-circle.connected .ring{background:conic-gradient(var(--neon) 0 100%);box-shadow:0 0 18px #2cff6550}
+.account-circle.connected .ring span{color:var(--neon)}
+.circle-info{min-width:0}
+.circle-info strong{font:700 12px Orbitron}
+.circle-info p{font-size:13px;color:var(--neon2);margin:5px 0;overflow-wrap:anywhere}
+.circle-info small{font-size:12px;color:var(--muted)}
+.view[hidden]{display:none}
+.next-step{padding:13px 15px;border:1px solid #2b7140;border-radius:12px;background:#071b0d;margin:4px 0 18px;font-size:14px;color:#cfe8d4}
+.next-step strong{color:var(--neon);font-family:Orbitron;font-size:11px;letter-spacing:.5px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.quick-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border:1px solid #245b35;border-radius:15px;background:linear-gradient(145deg,#0b2413,#06120a);color:var(--text);cursor:pointer;font-family:Rajdhani}
+.quick-card:hover{border-color:var(--neon);box-shadow:0 0 16px #2cff6538}
+.quick-icon{font-size:24px;color:var(--neon)}
+.quick-card strong{font:700 14px Orbitron}
+.quick-card small{color:var(--muted);font-size:13px}
+.badge{align-self:flex-start;margin-top:6px;padding:4px 9px;border-radius:99px;border:1px solid #3a6b46;background:#07190d;color:#b7d8bf;font:700 10px Orbitron;letter-spacing:.4px}
+.badge.done{color:#001b08;background:var(--neon);border-color:var(--neon)}
+.guide-route{padding:18px;border:1px solid #205b33;border-radius:16px;background:#06150b;margin:18px 0}
+.guide-route h4{font:700 15px Orbitron;margin:0 0 6px;color:var(--neon)}
+.guide-note{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 12px}
+.guide-step{display:flex;gap:11px;align-items:flex-start;padding:11px 4px;border-top:1px solid #183b25;font-size:15px;line-height:1.5;color:#cfe8d4;cursor:pointer}
+.guide-step input{width:19px;height:19px;margin-top:2px;flex:0 0 19px;accent-color:var(--neon);cursor:pointer}
+.guide-step a{color:var(--neon2);overflow-wrap:anywhere}
+.guide-step:has(input:checked) span{opacity:.62;text-decoration:line-through}
+.scan-panel{padding:18px;border:1px solid #27623a;border-radius:16px;background:#071a0d;margin:18px 0}
+.scan-panel h4{font:700 14px Orbitron;margin:0 0 8px;color:var(--neon)}
+.scan-panel p{color:var(--muted);font-size:14px;line-height:1.55}
+.scan-result{color:var(--neon2)!important;font-size:14px;min-height:20px}
+.scan-compare{display:flex;gap:22px;flex-wrap:wrap;color:#cfe8d4;font-size:14px}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.analysis-grid article{padding:18px;border:1px solid #245b35;border-radius:15px;background:#07190d}
+.analysis-grid h3{font:700 14px Orbitron;margin:0 0 10px;color:var(--neon)}
+.analysis-grid ul{padding-left:18px;color:#b8d9bf;font-size:14px;line-height:1.8;margin:0}
+.android-download{display:block;text-decoration:none;border:1px solid #77ff99;border-radius:14px;background:linear-gradient(110deg,#087d2d,#14c94b 55%,#087d2d);padding:14px 16px;margin:18px 0 6px;box-shadow:0 0 18px #2cff6540;color:#001b08}
+.android-download-title{display:block;font:800 14px Orbitron}
+.android-download-sub{display:block;font:600 12px Rajdhani;margin-top:4px;opacity:.85}
+.android-download-note{color:var(--muted);font-size:12px;margin:0 0 6px}
+.step-rail span{cursor:pointer}
+.nav-item,.bottom-item{font-family:Rajdhani}
+@media(max-width:900px){
+ .sidebar{display:none}
+ .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#020a06f2;backdrop-filter:blur(14px);border-top:1px solid #17452a;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ .bottom-item{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;padding:6px 2px;border:0;background:transparent;color:#8eb59a;font-size:18px;cursor:pointer}
+ .bottom-item span{font-size:10px;font-weight:700}
+ .bottom-item.active{color:var(--neon)}
+ .app-shell{padding-bottom:86px}
+ .accounts-strip{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:1fr 1fr}
+ .analysis-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .quick-grid{grid-template-columns:1fr 1fr}
+ .account-circle{padding:12px}
+ .account-circle .ring{width:54px;height:54px;flex-basis:54px}
+}
