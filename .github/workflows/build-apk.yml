@@ -2,7 +2,7 @@ name: Build APK Android
 
 on:
   push:
-    branches: [feature/apk-android-v0.3.0]
+    branches: [feature/rediseno-apk-v0.4.0]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -10,21 +10,37 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
+    # Versión de esta release. La próxima release debe subir AMBOS valores:
+    # APK_VERSION (visible) y APK_VERSION_CODE (+1 cada release: el
+    # Instalador solo detecta actualización si versionCode sube).
+    # Motivo: `npx cap add android` genera android/app/build.gradle con
+    # versionCode 1 y versionName "1.0" fijos (verificado con Capacitor
+    # 7.4.3: no toma la versión de package.json), así que el paso
+    # "Fijar versión de la APK" los corrige con sed antes de compilar.
+    env:
+      APK_VERSION: "0.4.0"
+      APK_VERSION_CODE: "2"
+
     # El paso "Crear Release" necesita escribir en la release; sin este
     # permiso, softprops/action-gh-release falla con 403 al generar notas.
     permissions:
       contents: write
+
     steps:
       - uses: actions/checkout@v5
+
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           # Capacitor 7 / capacitor-android exige Java 21
           # ("invalid source release: 21" con JDK 17 en el run #10).
           java-version: "21"
+
       # NOTA: no usar android-actions/setup-android@v3 (retirado, Node 20).
       # Se instala el SDK manualmente con cmdline-tools, como en AutoDash-Duster.
       - name: Instalar Android SDK
@@ -37,15 +53,32 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
+
       - name: Instalar dependencias
         run: npm install
+
       - name: Validar frontend
         run: node --check src/app.js
+
       - name: Preparar proyecto Android
         run: |
           npm install -D typescript
           npx cap add android
           npx cap sync android
+
+      # `cap add android` genera android/app/build.gradle con versionCode 1
+      # y versionName "1.0" fijos (plantilla; no lee package.json). Sin este
+      # paso, la APK v0.4.0 saldría con versionCode 1 igual que la v0.3.0
+      # y el Instalador no detectaría la actualización. `cap sync` no toca
+      # build.gradle, así que el parche sobrevive al sync.
+      - name: Fijar versión de la APK
+        run: |
+          sed -i "s/versionCode 1/versionCode $APK_VERSION_CODE/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"$APK_VERSION\"/" android/app/build.gradle
+          grep -q "versionCode $APK_VERSION_CODE" android/app/build.gradle
+          grep -q "versionName \"$APK_VERSION\"" android/app/build.gradle
+          echo "APK: versionCode $APK_VERSION_CODE, versionName $APK_VERSION"
+
       # Caché de Gradle: evita volver a descargar todo Maven Central en
       # cada intento y reduce la probabilidad de 429.
       - name: Caché de Gradle
@@ -57,6 +90,7 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('package.json', 'capacitor.config.ts') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
+
       # Espejo de Maven Central (Google): repo.maven.apache.org devolvió
       # HTTP 429 (Too Many Requests) al resolver el classpath del AGP 8.7.2
       # en el run #8. El espejo se añade al inicio de cada repositorio para
@@ -69,12 +103,14 @@ jobs:
             project.buildscript.repositories {
               maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
             }
+
             project.repositories {
               maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
             }
           }
           EOF
           cat ~/.gradle/init.d/maven-mirror.gradle
+
       # El 429 de Maven Central es transitorio: se reintenta la compilación
       # hasta 3 veces con 60 s de espera entre intentos.
       - name: Compilar APK debug
@@ -91,16 +127,19 @@ jobs:
           done
           echo "La compilación falló en los 3 intentos."
           exit 1
+
       - name: Renombrar APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk dexter-google-lleno-v0.3.0.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk dexter-google-lleno-v${{ env.APK_VERSION }}.apk
+
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v5
         with:
-          name: dexter-google-lleno-v0.3.0
-          path: dexter-google-lleno-v0.3.0.apk
+          name: dexter-google-lleno-v${{ env.APK_VERSION }}
+          path: dexter-google-lleno-v${{ env.APK_VERSION }}.apk
           if-no-files-found: error
+
       - name: Crear Release (solo en tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dexter-google-lleno-v0.3.0.apk
+          files: dexter-google-lleno-v${{ env.APK_VERSION }}.apk
