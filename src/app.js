@@ -1,6 +1,13 @@
 let supabaseClient=null,session=null,currentJobId=null;
 let sourceConnected=false,destinationConnected=false;
 let heavyCompared=false;
+/* En la APK (Capacitor) se ocultan los botones solo-web (descarga de la APK). */
+if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())document.documentElement.classList.add("dexter-native");
+const fmtGB=b=>b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.round(b/1024)+" KB";
+/* Cuota real de Drive por rol (viene de /api/migrations/scan?kind=quota). */
+let connEmails={source:null,destination:null};
+let quota={source:null,destination:null};
+let heavySelectedBytes=0,heavySelectedCount=0;
 /* Scopes otorgados por cuenta (los guarda el callback en dexter_google_connections
    y los expone /api/auth/connections). Las cuentas conectadas antes de esta
    versión no tienen los permisos nuevos: hay que volver a conectarlas. */
@@ -21,41 +28,133 @@ function updateNextStep(){
  const el=byId("nextStep");if(!el)return;
  if(!session){el.textContent="Inicia sesión con Google para empezar.";return}
  if(!sourceConnected||!destinationConnected){el.textContent="Conecta las dos cuentas de Google: la de origen y la de destino.";return}
+ if(sameAccountBlocked()){el.textContent="Las dos cuentas son la misma: conecta otra cuenta como destino.";return}
  if(!currentJobId){el.textContent="Sigue los pasos de Transferir y registra tu avance.";return}
  el.textContent="Confirma tu revisión en Verificar. Recuerda: nada se borra solo.";
 }
 function updateBadges(){
- const set=(id,t,ok)=>{const b=byId(id);if(!b)return;b.textContent=t;b.classList.toggle("done",!!ok)};
- set("sesionBadge",session?"Activa":"Pendiente",!!session);
+ const set=(id,t,ok)=>{const b=byId(id);if(!b)return;b.textContent=t;b.classList.toggle("done",!!ok);b.classList.toggle("warn",!ok&&t==="Pendiente")};
  set("cuentasBadge",(sourceConnected&&destinationConnected)?"Conectadas":(sourceConnected||destinationConnected)?"1 de 2":"Pendiente",sourceConnected&&destinationConnected);
  const done=document.querySelectorAll("[data-guide]:checked").length;
  set("transferirBadge",currentJobId?"Registrado":done?done+"/10 pasos":"Pendiente",!!currentJobId);
- set("pesadosBadge",heavyCompared?"Comparado":"Pendiente",heavyCompared);
+ if(heavySelectedCount>0){const b=byId("pesadosBadge");if(b){b.textContent=heavySelectedBytes>0?fmtGB(heavySelectedBytes)+" seleccionados":heavySelectedCount+" archivo(s) seleccionados";b.classList.toggle("done",true);b.classList.remove("warn")}}
+ else set("pesadosBadge",heavyCompared?"Comparado":"Pendiente",heavyCompared);
  set("verificarBadge",currentJobId?"Revisión pendiente":"Pendiente",false);
 }
-async function refreshConnections(){if(!session)return;const d=await api("/api/auth/connections");for(const role of ["source","destination"]){const c=d.connections.find(x=>x.role===role&&x.connected);connScopes[role]=c?(c.scopes||[]):[];if(role==="source")sourceConnected=!!c;else destinationConnected=!!c;byId(role+"Connection").textContent=c?"Conectada · "+c.email:"No conectada";byId(role+"Connect").textContent=c?"Volver a conectar":"Conectar cuenta";byId(role==="source"?"circleSource":"circleDest").classList.toggle("connected",!!c)}updatePesadosHints();updateBadges();updateNextStep()}
+function sameAccountBlocked(){
+ return sourceConnected&&destinationConnected&&connEmails.source&&connEmails.destination&&connEmails.source.trim().toLowerCase()===connEmails.destination.trim().toLowerCase();
+}
+function updateSameAccountBlock(){
+ const blocked=sameAccountBlocked();
+ const warn=byId("sameAccountWarn");if(warn)warn.hidden=!blocked;
+ const btn=byId("confirmAccountsBtn");if(btn)btn.disabled=blocked||!(sourceConnected&&destinationConnected);
+ if(blocked)status("No se puede transferir una cuenta sobre sí misma: conecta otra cuenta como destino.");
+}
+async function fetchQuota(role){
+ if((role==="source"&&!sourceConnected)||(role==="destination"&&!destinationConnected)){quota[role]=null;paintQuotaCards();return}
+ try{
+  const d=await api("/api/migrations/scan?kind=quota&role="+role);
+  quota[role]=(d&&typeof d.usage==="number")?{limit:typeof d.limit==="number"?d.limit:null,usage:d.usage}:null;
+ }catch(e){quota[role]=null}
+ paintQuotaCards();
+}
+function paintQuotaCards(){
+ document.querySelectorAll("[data-quota-card]").forEach(card=>{
+  const role=card.dataset.quotaCard;
+  const q=quota[role];
+  const connected=role==="source"?sourceConnected:destinationConnected;
+  const pctEl=card.querySelector("[data-quota-pct]");
+  const barEl=card.querySelector("[data-quota-bar]");
+  const detEl=card.querySelector("[data-quota-detail]");
+  const measBtn=card.querySelector("[data-quota-measure]");
+  if(!connected){
+   if(pctEl)pctEl.textContent="—";
+   if(barEl){barEl.style.width="0%";barEl.removeAttribute("data-level")}
+   if(detEl)detEl.textContent="Cuenta sin conectar";
+   if(measBtn)measBtn.hidden=true;
+   card.classList.remove("full");return;
+  }
+  if(!q){
+   if(pctEl)pctEl.textContent="Sin medir";
+   if(barEl){barEl.style.width="0%";barEl.removeAttribute("data-level")}
+   if(detEl)detEl.textContent="Pulsa Medir para ver cuánto ocupa tu Drive.";
+   if(measBtn)measBtn.hidden=false;
+   card.classList.remove("full");return;
+  }
+  if(measBtn)measBtn.hidden=true;
+  if(q.limit&&q.limit>0){
+   const pct=Math.min(100,Math.round(q.usage/q.limit*100));
+   if(pctEl)pctEl.textContent=pct+"%";
+   if(barEl){barEl.style.width=pct+"%";barEl.dataset.level=pct>=90?"full":pct>=70?"warn":"ok"}
+   if(detEl)detEl.textContent=fmtGB(q.usage)+" / "+fmtGB(q.limit)+(pct>=90?" · Saturada":pct>=70?" · Casi llena":" · Con espacio");
+   card.classList.toggle("full",pct>=90);
+  }else{
+   if(pctEl)pctEl.textContent=fmtGB(q.usage);
+   if(barEl){barEl.style.width="100%";barEl.dataset.level="ok"}
+   if(detEl)detEl.textContent="Uso en Drive: "+fmtGB(q.usage)+" · cuota sin límite conocido";
+   card.classList.remove("full");
+  }
+ });
+ const ab=byId("almacenBadge");
+ if(ab){
+  const q=quota.source;
+  ab.textContent=(sourceConnected&&q&&q.limit)?Math.round(q.usage/q.limit*100)+"% usado":(sourceConnected?"Medido sin cuota":"Sin medir");
+ }
+ const totals=byId("almacenTotals");
+ if(totals){
+  const qs=quota.source,qd=quota.destination;
+  if(!sourceConnected&&!destinationConnected)totals.textContent="Aún no hay ninguna medición de cuota.";
+  else totals.textContent="Origen: "+(qs?(qs.limit?fmtGB(qs.usage)+" de "+fmtGB(qs.limit):fmtGB(qs.usage)+" (sin límite conocido)"):"sin medir")+" · Destino: "+(qd?(qd.limit?fmtGB(qd.usage)+" de "+fmtGB(qd.limit):fmtGB(qd.usage)+" (sin límite conocido)"):"sin medir")+".";
+ }
+}
+let prevSourceConnected=false;
+async function refreshConnections(){
+ if(!session)return;
+ const d=await api("/api/auth/connections");
+ for(const role of ["source","destination"]){
+  const c=d.connections.find(x=>x.role===role&&x.connected);
+  connScopes[role]=c?(c.scopes||[]):[];
+  connEmails[role]=c?(c.email||null):null;
+  const connected=!!c;
+  if(role==="source")sourceConnected=connected;else destinationConnected=connected;
+  const stateEl=byId(role==="source"?"sourceAccountState":"destAccountState");
+  if(stateEl){stateEl.textContent=c?("Conectada · "+c.email):"Sin conectar";stateEl.classList.toggle("connected",connected)}
+  const btn=byId(role==="source"?"sourceConnect":"destinationConnect");
+  if(btn){const t=btn.querySelector(".g-btn-text");if(t)t.textContent=c?"Volver a conectar":"Iniciar Sesión con Google"}
+ }
+ updateSameAccountBlock();
+ /* Avance guiado: al conectar la Cuenta 1, se resalta la tarjeta de la
+    Cuenta 2 (sin abrir el popup OAuth solo: se bloquearía sin gesto). */
+ if(sourceConnected&&!prevSourceConnected&&!destinationConnected){
+  const card=byId("destCard");
+  if(card){card.classList.add("focus-next");try{card.scrollIntoView({block:"center"})}catch{}}
+ }
+ if(!sourceConnected){const card=byId("destCard");if(card)card.classList.remove("focus-next")}
+ prevSourceConnected=sourceConnected;
+ updatePesadosHints();updateBadges();updateNextStep();
+ fetchQuota("source");fetchQuota("destination");
+}
 async function refreshAuth(){const r=await supabaseClient.auth.getSession();session=r.data.session;byId("googleSignInButton").hidden=!!session;byId("signOutButton").hidden=!session;byId("authState").textContent=session?"Sesión activa: "+(session.user.email||"usuario"):"Inicia sesión para guardar el estado del proceso.";updateBadges();updateNextStep();if(session)await refreshConnections().catch(e=>status(e.message))}
 async function connect(role){if(!session){status("Inicia sesión primero.");return}const popup=window.open("about:blank","googleOAuth","popup,width=520,height=720");try{const d=await api("/api/auth/google",{method:"POST",body:JSON.stringify({role:role==="source"?"account_source":"account_target"})});if(popup)popup.location=d.url;else window.location.assign(d.url)}catch(e){if(popup)popup.close();status("No se pudo abrir la autorización: "+e.message)}}
 byId("googleSignInButton").addEventListener("click",async()=>{try{byId("googleSignInButton").disabled=true;const r=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/",queryParams:{access_type:"offline",prompt:"select_account"}}});if(r.error)throw r.error}catch(e){status("No se pudo iniciar sesión: "+e.message);byId("googleSignInButton").disabled=false}});
-byId("signOutButton").addEventListener("click",async()=>{await supabaseClient.auth.signOut();session=null;sourceConnected=false;destinationConnected=false;await refreshAuth()});
+byId("signOutButton").addEventListener("click",async()=>{await supabaseClient.auth.signOut();session=null;sourceConnected=false;destinationConnected=false;connEmails={source:null,destination:null};quota={source:null,destination:null};paintQuotaCards();updateBadges();updateNextStep();await refreshAuth()});
 byId("sourceConnect").addEventListener("click",()=>connect("source"));byId("destinationConnect").addEventListener("click",()=>connect("destination"));
 window.addEventListener("message",async e=>{if(e.origin===window.location.origin&&e.data?.type==="google-oauth-complete")await refreshConnections().catch(x=>status(x.message))});
 byId("startPartnerSharing").addEventListener("click",async()=>{if(!session){status("Inicia sesión primero.");return}try{byId("startPartnerSharing").disabled=true;const d=await api("/api/migrations/partner-sharing",{method:"POST",body:JSON.stringify({action:"start"})});currentJobId=d.jobId;byId("jobPanel").hidden=false;byId("jobId").textContent=d.jobId;byId("jobState").textContent=d.status;byId("verifyButton").disabled=false;updateBadges();updateNextStep();status("Registro creado. Sigue los pasos del asistente en Google Fotos.")}catch(e){status("No se pudo guardar el registro: "+e.message)}finally{byId("startPartnerSharing").disabled=false}});
-byId("verifyButton").addEventListener("click",async()=>{if(!session||!currentJobId)return;try{byId("verifyButton").disabled=true;const d=await api("/api/migrations/verify",{method:"POST",body:JSON.stringify({jobId:currentJobId})});byId("jobState").textContent=d.status;byId("verificationResult").textContent=d.reason+" No se habilita el borrado automático.";updateBadges();status("Revisión registrada. No se declaró una copia verificada ni segura para borrar.")}catch(e){status("No se pudo registrar la revisión: "+e.message);byId("verifyButton").disabled=false}});
+byId("verifyButton").addEventListener("click",async()=>{if(!session||!currentJobId)return;try{byId("verifyButton").disabled=true;const d=await api("/api/migrations/verify",{method:"POST",body:JSON.stringify({jobId:currentJobId})});byId("jobState").textContent=d.status;byId("verificationResult").textContent=d.reason+" No se habilita ningún borrado desde la app.";updateBadges();status("Revisión registrada. No se declaró una copia verificada ni segura para borrar.")}catch(e){status("No se pudo registrar la revisión: "+e.message);byId("verifyButton").disabled=false}});
 async function init(){try{const r=await fetch("/api/config"),c=await r.json();if(!r.ok||!window.supabase?.createClient||!c.supabaseUrl||!c.supabaseAnonKey)throw new Error("Configuración de autenticación no disponible");supabaseClient=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);supabaseClient.auth.onAuthStateChange(()=>setTimeout(()=>refreshAuth().catch(e=>status(e.message)),0));await refreshAuth()}catch(e){status("La autenticación requiere configuración: "+e.message)}}init();
 
-/* Dexter guided experience: vistas dedicadas + carruseles + tema/movimiento */
+/* Dexter guided experience: vistas dedicadas + tema/movimiento */
 (()=>{
  const flowViews=["inicio","sesion","cuentas","transferir","verificar","final"];
- const titles=["Bienvenido a tu nueva bóveda","Conecta tu sesión Dexter","Prepara las dos cuentas","Transfiere, paso a paso","Verifica antes de continuar","Tu guía Dexter está lista"];
  const pages=[...document.querySelectorAll("#flowPanel .wizard-page")];
  const sideViews=[...document.querySelectorAll(".view[data-view]:not(.wizard-page)")];
- let step=0,feature=0,motion=true;
+ let step=0,motion=true;
  const $=id=>document.getElementById(id);
- const setCarousel=(trackId,dotsId,index)=>{const track=$(trackId);if(!track)return;track.style.transform="translateX(-"+(index*100)+"%)";$(dotsId)?.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index))};
  const updateNav=view=>{document.querySelectorAll("[data-go]").forEach(el=>el.classList.toggle("active",el.dataset.go===view))};
- const showStep=n=>{step=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>{p.hidden=i!==step;p.classList.toggle("active",i===step)});$("stepHeading").textContent=titles[step];$("stepCounter").textContent=String(step+1).padStart(2,"0")+" / 06";$("wizardProgress").style.width=((step+1)/6*100)+"%";$("stepRail").querySelectorAll("span").forEach((s,i)=>{s.classList.toggle("current",i===step);s.classList.toggle("done",i<step)});$("wizardBack").disabled=step===0;$("wizardNext").innerHTML=step===5?"Volver a cuentas <span>↗</span>":step===0?"Comenzar <span>→</span>":step===4?"Finalizar revisión <span>→</span>":"Continuar <span>→</span>";if(step===5)$("finishState").textContent=currentJobId?"Registro creado · revisión pendiente de confirmar":"Guía completada · revisión pendiente de confirmar";updateNav(flowViews[step])};
+ const showStep=n=>{step=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>{p.hidden=i!==step;p.classList.toggle("active",i===step)});$("wizardBack").disabled=step===0;$("wizardNext").innerHTML=step===5?"Volver a cuentas <span>↗</span>":step===0?"Comenzar <span>→</span>":step===4?"Finalizar revisión <span>→</span>":"Continuar <span>→</span>";if(step===5)$("finishState").textContent=currentJobId?"Registro creado · revisión pendiente de confirmar":"Guía completada · revisión pendiente de confirmar";updateNav(flowViews[step])};
  const go=view=>{
+  if(sameAccountBlocked()&&["transferir","verificar","final"].includes(view)){status("No se puede transferir una cuenta sobre sí misma: conecta otra cuenta como destino.");return}
   if(flowViews.includes(view)){
    $("flowPanel").hidden=false;sideViews.forEach(v=>{v.hidden=true});showStep(flowViews.indexOf(view));
   }else{
@@ -66,17 +165,11 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
  window.goDexter=go;
  document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();go(el.dataset.go)}));
  $("wizardNext").addEventListener("click",()=>{if(step===5){go("cuentas");return}go(flowViews[step+1])});$("wizardBack").addEventListener("click",()=>go(flowViews[step-1]));$("restartWizard").addEventListener("click",()=>go("inicio"));$("finishSourcePhotos").addEventListener("click",()=>openGooglePopup("https://photos.google.com/settings/sharing","dexterGoogle"));
- const bindCarousel=(track,dots,prev,next,total,get,set)=>{prev?.addEventListener("click",()=>{set((get()-1+total)%total);});next?.addEventListener("click",()=>set((get()+1)%total));$(dots)?.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>set(i)));};
- const setFeature=n=>{feature=n;setCarousel("featureTrack","featureDots",feature)};bindCarousel("featureTrack","featureDots",$("featurePrev"),$("featureNext"),3,()=>feature,setFeature);
- let startX=0;document.querySelectorAll(".hero-carousel").forEach(el=>{el.addEventListener("touchstart",e=>{startX=e.touches[0].clientX},{passive:true});el.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45){setFeature((feature+(dx<0?1:2))%3)}},{passive:true})});
  let applyMotion=enabled=>{motion=enabled;document.body.classList.toggle("reduce-motion",!enabled);$("motionPreference").checked=enabled;$("motionToggle").textContent=enabled?"✦":"Ⅱ";try{localStorage.setItem("dexter-motion",enabled?"on":"off")}catch{}};
  $("motionPreference").addEventListener("change",e=>applyMotion(e.target.checked));$("motionToggle").addEventListener("click",()=>applyMotion(!motion));
  document.querySelectorAll(".theme-choice").forEach(btn=>btn.addEventListener("click",()=>{document.body.dataset.theme=btn.dataset.theme;document.querySelectorAll(".theme-choice").forEach(b=>b.classList.toggle("active",b===btn));try{localStorage.setItem("dexter-theme",btn.dataset.theme)}catch{}}));
- try{const savedMotion=localStorage.getItem("dexter-motion");applyMotion(savedMotion!=="off");const theme=localStorage.getItem("dexter-theme");if(theme&&["green","cyan","violet"].includes(theme)){document.body.dataset.theme=theme;document.querySelectorAll(".theme-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===theme))}}catch{applyMotion(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)}
+ try{const savedMotion=localStorage.getItem("dexter-motion");applyMotion(savedMotion!=="off");const theme=localStorage.getItem("dexter-theme");if(theme&&["blue","green","violet"].includes(theme)){document.body.dataset.theme=theme;document.querySelectorAll(".theme-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===theme))}}catch{applyMotion(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)}
  try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!localStorage.getItem("dexter-motion"))applyMotion(false)}catch{}
- let carouselTimer=null;const startCarousel=()=>{if(carouselTimer)clearInterval(carouselTimer);if(motion)carouselTimer=setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".hero-carousel:hover"))setFeature((feature+1)%3)},5200)};
- const originalApplyMotion=applyMotion;applyMotion=(enabled)=>{originalApplyMotion(enabled);startCarousel()};
- startCarousel();
 
  /* Asistente integrado (2b): pasos con ventana emergente, nunca iframe */
  /* Google bloquea Fotos/Drive en iframe (X-Frame-Options: SAMEORIGIN), así que
@@ -117,7 +210,7 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
     if(browserFinishedListener){try{await browserFinishedListener.remove()}catch{}browserFinishedListener=null}
     const handle={closed:false,native:true};
     browserFinishedListener=await Browser.addListener("browserFinished",()=>{handle.closed=true});
-    await Browser.open({url,toolbarColor:"#06150d"});
+    await Browser.open({url,toolbarColor:"#2563eb"});
     return handle;
    }catch(e){/* cae a la ventana emergente web */}
   }
@@ -169,13 +262,6 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
  let currentRoute="fotos";
  const stepsOf=route=>allSteps.filter(s=>routeOf(s)===route);
  const doneCount=()=>allSteps.filter(s=>s.querySelector("[data-guide]").checked).length;
- function updateRingNotes(){
-  const done=doneCount(),total=allSteps.length;
-  const src=$("sourceRingNote"),dst=$("destRingNote");
-  if(src)src.textContent=done===0?"":done>=total?"Guía completada":"Guía en curso · paso "+(done+1)+" de "+total;
-  if(dst)dst.textContent=done===0?"":"Guía: "+done+" de "+total+" pasos";
-  for(const id of ["circleSource","circleDest"]){const c=$(id);if(c)c.classList.toggle("in-progress",done>0&&done<total)}
- }
  function renderSteps(){
   const total=allSteps.length,done=doneCount();
   const prog=$("guideProgressText");if(prog)prog.textContent=done+" de "+total+" pasos";
@@ -207,7 +293,7 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
     if(rt)rt.textContent=complete?"Ruta "+(route==="fotos"?"Fotos":"Drive")+" · Completada":"Ruta "+(route==="fotos"?"Fotos":"Drive")+" · Paso "+(firstOpen+1)+" de 5";
    }
   }
-  updateRingNotes();updateBadges();
+  updateBadges();
  }
  function markStepDone(stepEl){
   const cb=stepEl.querySelector("[data-guide]");if(!cb||cb.checked)return;
@@ -234,7 +320,6 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
  $("routeGoVerify")?.addEventListener("click",()=>go("verificar"));
 
  /* Medición real de Drive de origen (metadatos, sin descargar archivos) */
- const fmtGB=b=>b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.round(b/1024)+" KB";
  const fmtSnap=s=>s?fmtGB(s.bytes)+" · "+s.count+" archivos · "+new Date(s.when).toLocaleDateString("es-MX"):"—";
  const loadSnap=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
  const paintSnaps=()=>{$("scanBefore").textContent=fmtSnap(loadSnap("dexter-scan-before"));$("scanAfter").textContent=fmtSnap(loadSnap("dexter-scan-after"))};
@@ -415,12 +500,13 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
   if(!panel||!list)return;
   const dSel=heavySelectedDrive(),pSel=heavySelectedPhotos(),total=dSel.length+pSel.length;
   panel.hidden=total===0;
-  if(total===0)return;
+  if(total===0){heavySelectedBytes=0;heavySelectedCount=0;updateBadges();return}
   list.innerHTML="";
   const addRow=(icon,it,meta)=>{const li=document.createElement("li");li.className="heavy-row";const s=document.createElement("strong");s.textContent=icon+" "+(it.name||it.filename||"Sin nombre");const m=document.createElement("small");m.textContent=meta;const info=document.createElement("div");info.className="heavy-info";info.appendChild(s);info.appendChild(document.createElement("br"));info.appendChild(m);li.appendChild(info);list.appendChild(li)};
   dSel.forEach(f=>addRow("📁",f,Number(f.sizeBytes||0)>0?fmtGB(f.sizeBytes):"Sin tamaño"));
   pSel.forEach(p=>addRow("📷",p,(p.kind==="video"?"Video":"Foto")+" · sin tamaño medible"));
   const driveBytes=dSel.reduce((a,f)=>a+Number(f.sizeBytes||0),0);
+  heavySelectedBytes=driveBytes;heavySelectedCount=total;updateBadges();
   $("heavyReleaseIntro").textContent="Vas a liberar "+total+" archivo(s) de la Cuenta 1"+(driveBytes>0?" ("+fmtGB(driveBytes)+" en Drive)":"")+". Se abrirá Google en una ventana desde el asistente y lo confirmarás ahí; al volver, Dexter mide cuánto espacio se liberó de verdad.";
   const onlySrc=dSel.filter(f=>!heavyIsBoth(f,driveKey,heavyDrive.dest)).length+pSel.filter(p=>!heavyIsBoth(p,photoKey,heavyPhotos.dest)).length;
   const warn=$("heavyReleaseWarn");
@@ -482,5 +568,15 @@ async function init(){try{const r=await fetch("/api/config"),c=await r.json();if
   saveHeavySelection();renderHeavyRelease();paintHeavyLists();updateBadges();status("Liberación registrada.");
  });
 
- paintSnaps();renderSteps();updateBadges();updateNextStep();paintHeavySummary();renderHeavyRelease();go("inicio");
+ /* Modal de bienvenida (primera apertura) + Confirmar cuentas + Medir cuota */
+ const welcomeKey="dexter-welcome";
+ const closeWelcome=()=>{const wm=$("welcomeModal");if(wm)wm.hidden=true;try{localStorage.setItem(welcomeKey,"seen")}catch{}};
+ $("welcomeClose")?.addEventListener("click",closeWelcome);
+ $("welcomeStart")?.addEventListener("click",closeWelcome);
+ try{if(localStorage.getItem(welcomeKey)!=="seen"){const wm=$("welcomeModal");if(wm)wm.hidden=false}}catch{const wm=$("welcomeModal");if(wm)wm.hidden=false}
+ $("confirmAccountsBtn")?.addEventListener("click",()=>{if(sameAccountBlocked()){status("No se puede transferir una cuenta sobre sí misma: conecta otra cuenta como destino.");return}if(!sourceConnected||!destinationConnected){status("Conecta las dos cuentas primero.");return}go("transferir")});
+ document.querySelectorAll("[data-quota-measure]").forEach(b=>b.addEventListener("click",()=>fetchQuota(b.dataset.quotaMeasure)));
+ $("measureQuotaBtn")?.addEventListener("click",()=>{fetchQuota("source");fetchQuota("destination")});
+
+ paintSnaps();renderSteps();updateBadges();updateNextStep();paintHeavySummary();renderHeavyRelease();paintQuotaCards();go("inicio");
 })();

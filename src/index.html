@@ -2,13 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#03120b"><meta name="description" content="Dexter Google Lleno Solution: asistente guiado para pasar tus fotos y archivos de una cuenta de Google a otra, paso a paso y sin promesas falsas.">
+<meta name="theme-color" content="#dbeafe"><meta name="description" content="Dexter Google Lleno Solution: asistente guiado para pasar tus fotos y archivos de una cuenta de Google a otra, paso a paso y sin promesas falsas.">
 <title>Dexter Google Lleno Solution</title>
 <link rel="icon" type="image/jpeg" href="./dexter-icon.jpg"><link rel="apple-touch-icon" href="./dexter-icon.jpg">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
 <header class="topbar"><a class="brand" href="#" data-go="inicio" aria-label="Dexter inicio"><img src="./dexter-icon.jpg" alt="" class="brand-logo"><span><strong>DEXTER</strong><small>GOOGLE LLENO SOLUTION</small></span></a><div class="top-actions"><span class="secure"><i></i> CONEXIÓN SEGURA</span><button class="icon-button" id="motionToggle" type="button" aria-label="Activar o desactivar movimiento" title="Movimiento">✦</button></div></header>
 
 <div class="layout">
@@ -16,6 +15,7 @@
 <button type="button" data-go="inicio" class="nav-item active">⌂<span>Inicio</span></button>
 <button type="button" data-go="sesion" class="nav-item">◉<span>Sesión</span></button>
 <button type="button" data-go="cuentas" class="nav-item">◈<span>Cuentas</span></button>
+<button type="button" data-go="almacen" class="nav-item">▤<span>Almacen.</span></button>
 <button type="button" data-go="transferir" class="nav-item">⇄<span>Transferir</span></button>
 <button type="button" data-go="pesados" class="nav-item">▣<span>Pesados</span></button>
 <button type="button" data-go="verificar" class="nav-item">✓<span>Verificar</span></button>
@@ -26,43 +26,41 @@
 </nav>
 
 <main class="app-shell">
-<!-- Tus dos cuentas, siempre visibles -->
-<section class="accounts-strip" aria-label="Estado de tus cuentas">
-<article class="account-circle source" id="circleSource">
-<div class="ring" aria-hidden="true"><span>1</span></div>
-<div class="circle-info"><strong>Cuenta 1 · Origen</strong><p id="sourceConnection">No conectada</p><small>Comparte sus fotos y archivos</small><span class="ring-note" id="sourceRingNote"></span></div>
-</article>
-<article class="account-circle dest" id="circleDest">
-<div class="ring" aria-hidden="true"><span>2</span></div>
-<div class="circle-info"><strong>Cuenta 2 · Destino</strong><p id="destinationConnection">No conectada</p><small>Recibe y guarda los elementos</small><span class="ring-note" id="destRingNote"></span></div>
-</article>
-</section>
-
 <!-- ============ PANEL DEL RECORRIDO (vistas de flujo) ============ -->
 <section class="panel wizard" id="flowPanel">
-<div class="wizard-top"><div><p class="eyebrow">TU RECORRIDO DEXTER</p><h2 id="stepHeading">Bienvenido a tu nueva bóveda</h2></div><span class="step-counter" id="stepCounter">01 / 06</span></div>
-<div class="progress-track"><span id="wizardProgress"></span></div>
-<nav class="step-rail" id="stepRail" aria-label="Progreso del asistente"><span class="current" data-go="inicio"><b>1</b><small>Inicio</small></span><span data-go="sesion"><b>2</b><small>Sesión</small></span><span data-go="cuentas"><b>3</b><small>Cuentas</small></span><span data-go="transferir"><b>4</b><small>Transferir</small></span><span data-go="verificar"><b>5</b><small>Revisar</small></span><span data-go="final"><b>6</b><small>Final</small></span></nav>
 
 <!-- VISTA: INICIO -->
 <section class="wizard-page view active" data-view="inicio" data-step="0" aria-label="Inicio">
-<div class="hero-strip">
-<div class="hero-copy"><p class="eyebrow">ASISTENTE INTELIGENTE · PRIVACIDAD POR DISEÑO</p><h1>Recupera tu espacio.<br><span>Protege tus recuerdos.</span></h1><p>Dexter te guía paso a paso para pasar tus fotos y archivos de una cuenta de Google a otra, todo desde el asistente: cada paso se abre y se confirma aquí mismo.</p><a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.4.0/dexter-google-lleno-v0.4.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.4.0 · Sin Play Store · Instala y listo</span></a><p class="android-download-note">Descarga directa desde la release v0.4.0 en GitHub.</p></div>
-<div class="hero-carousel" aria-label="Beneficios de Dexter"><div class="carousel-track" id="featureTrack">
-<article class="feature-slide"><b>01 / SEGURO</b><span class="feature-icon">⌁</span><strong>Conexión protegida</strong><small>Tus credenciales permanecen bajo control.</small></article>
-<article class="feature-slide"><b>02 / GUIADO</b><span class="feature-icon">⇢</span><strong>Un paso a la vez</strong><small>Instrucciones claras sin saturar la pantalla.</small></article>
-<article class="feature-slide"><b>03 / TRANSPARENTE</b><span class="feature-icon">◈</span><strong>Claro y directo</strong><small>Siempre sabes en qué paso vas y qué falta.</small></article>
-</div><div class="carousel-controls"><button id="featurePrev" type="button" aria-label="Anterior">‹</button><div class="carousel-dots" id="featureDots"><button class="active" type="button" aria-label="Beneficio 1"></button><button type="button" aria-label="Beneficio 2"></button><button type="button" aria-label="Beneficio 3"></button></div><button id="featureNext" type="button" aria-label="Siguiente">›</button></div></div>
+<h2>Inicio</h2>
+<p class="page-lede">Todo en un vistazo y nada más: el estado de tus dos cuentas y tu siguiente paso.</p>
+
+<div class="quota-cards" aria-label="Estado de tus cuentas">
+<article class="quota-card" data-quota-card="source">
+<p class="quota-label">CUENTA 1 · ORIGEN</p>
+<p class="quota-pct" data-quota-pct>Sin medir</p>
+<div class="quota-track"><span data-quota-bar style="width:0%"></span></div>
+<p class="quota-detail" data-quota-detail>Cuenta sin conectar</p>
+<button class="outline quota-measure" type="button" data-quota-measure="source" hidden>Medir ahora</button>
+</article>
+<article class="quota-card dest" data-quota-card="destination">
+<p class="quota-label">CUENTA 2 · DESTINO</p>
+<p class="quota-pct" data-quota-pct>Sin medir</p>
+<div class="quota-track"><span data-quota-bar style="width:0%"></span></div>
+<p class="quota-detail" data-quota-detail>Cuenta sin conectar</p>
+<button class="outline quota-measure" type="button" data-quota-measure="destination" hidden>Medir ahora</button>
+</article>
 </div>
-<div class="next-step"><strong>Tu siguiente paso:</strong> <span id="nextStep">Inicia sesión con Google para empezar.</span></div>
+
+<div class="next-step"><div><strong>Siguiente paso:</strong> <span id="nextStep">Inicia sesión con Google para empezar.</span></div><button class="primary next-step-btn" type="button" data-go="cuentas">Ir a Cuentas →</button></div>
+
+<h3 class="section-title">Acceso rápido</h3>
 <div class="quick-grid" aria-label="Acceso rápido">
-<button type="button" class="quick-card" data-go="sesion"><span class="quick-icon">◉</span><strong>Sesión</strong><small>Inicia sesión en Dexter</small><em class="badge" id="sesionBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="cuentas"><span class="quick-icon">◈</span><strong>Cuentas</strong><small>Origen y destino</small><em class="badge" id="cuentasBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">⇄</span><strong>Transferir</strong><small>Paso a paso, todo en el asistente</small><em class="badge" id="transferirBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">✓</span><strong>Verificar</strong><small>Confirma tu revisión</small><em class="badge" id="verificarBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="pesados"><span class="quick-icon">▣</span><strong>Pesados</strong><small>Los archivos que más ocupan</small><em class="badge" id="pesadosBadge">Pendiente</em></button>
-<button type="button" class="quick-card" data-go="planes"><span class="quick-icon">◆</span><strong>Planes</strong><small>Premium y cupones</small><em class="badge" id="planesBadge">Gratuito</em></button>
-<button type="button" class="quick-card" data-go="analisis"><span class="quick-icon">◎</span><strong>Análisis</strong><small>Qué hace y qué no hace Dexter</small><em class="badge">Honesto</em></button>
+<button type="button" class="quick-card" data-go="cuentas"><span class="quick-icon">🔑</span><strong>Conectar cuentas</strong><small>Login con Google de la Cuenta 1 y luego de la Cuenta 2, cada uno en su momento.</small><em class="badge warn" id="cuentasBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="almacen"><span class="quick-icon">🖥️</span><strong>Almacenamiento</strong><small>Las dos cuentas lado a lado: cuota de Drive medida, barras y totales.</small><em class="badge" id="almacenBadge">Sin medir</em></button>
+<button type="button" class="quick-card" data-go="pesados"><span class="quick-icon">🗂️</span><strong>Seleccionar archivos</strong><small>Elige qué liberar: Drive por tamaño real y Fotos por nombre y fecha.</small><em class="badge" id="pesadosBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="transferir"><span class="quick-icon">🚀</span><strong>Transferir archivos</strong><small>Pantalla dedicada con los pasos guiados, tu progreso y la confirmación en la app.</small><em class="badge" id="transferirBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="verificar"><span class="quick-icon">🛡️</span><strong>Verificar y liberar</strong><small>Revisión con lo medido y liberación guiada solo de lo que ya se ve en la Cuenta 2.</small><em class="badge" id="verificarBadge">Pendiente</em></button>
+<button type="button" class="quick-card" data-go="planes"><span class="quick-icon">⭐</span><strong>Planes Premium</strong><small>El asistente completo con verificación y liberación guiada: mensual o de por vida.</small><em class="badge" id="planesBadge">Desde $129</em></button>
 </div>
 <div class="callout"><strong>Todo desde el asistente.</strong><p>Cada paso se abre en una ventana emergente y se confirma aquí mismo, sin salir del recorrido. Sigue las pantallas de Google tal como aparecen y confirma cada paso cuando termines.</p></div>
 </section>
@@ -74,15 +72,28 @@
 
 <!-- VISTA: CUENTAS -->
 <section class="wizard-page view" data-view="cuentas" data-step="2" aria-label="Cuentas" hidden>
-<p class="eyebrow">PASO 02 · CUENTAS</p><h3>Prepara las dos cuentas</h3><p class="page-lede">Conecta la cuenta que comparte y la cuenta que guardará los elementos mediante Partner Sharing.</p>
-<div class="account-grid"><article class="account source"><div class="account-number">01</div><div class="accountinfo"><strong>Cuenta de origen</strong><p>La biblioteca que se compartirá</p><small>Autoriza en Google con el correo de la cuenta llena.</small></div><button class="outline" id="sourceConnect" type="button">Conectar</button></article><article class="account dest"><div class="account-number">02</div><div class="accountinfo"><strong>Cuenta de destino</strong><p>La cuenta que guardará elementos</p><small>Autoriza en Google con el correo de la cuenta vacía.</small></div><button class="outline" id="destinationConnect" type="button">Conectar</button></article></div>
-<p class="hint">Puedes volver a conectar cualquiera de las cuentas. La autorización se realiza en Google. El estado de cada cuenta se ve siempre arriba, en los dos círculos.</p>
+<div class="view-head"><div><h2>Conectar cuentas</h2><p class="page-lede">Pantalla dedicada solo a esto: primero la Cuenta 1 y, al conectarla, la app te lleva sola a la Cuenta 2.</p></div><button class="outline back-top" type="button" data-go="inicio">← Inicio</button></div>
+<div class="account-cards">
+<article class="account-card" id="sourceCard">
+<p class="account-card-title">CUENTA 1 <span>(Origen: Saturada)</span></p>
+<button class="google-btn" id="sourceConnect" type="button"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span class="g-btn-text">Iniciar Sesión con Google</span></button>
+<p class="account-state" id="sourceAccountState">Sin conectar</p>
+</article>
+<article class="account-card" id="destCard">
+<p class="account-card-title">CUENTA 2 <span>(Destino: Vacía)</span></p>
+<button class="google-btn" id="destinationConnect" type="button"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span class="g-btn-text">Iniciar Sesión con Google</span></button>
+<p class="account-state" id="destAccountState">Sin conectar</p>
+</article>
+</div>
+<div class="same-warn" id="sameAccountWarn" hidden><strong>⚠ No se puede transferir una cuenta sobre sí misma.</strong><p>La Cuenta 1 y la Cuenta 2 tienen el mismo correo. Conecta otra cuenta como destino para poder continuar.</p></div>
+<p class="hint">La Cuenta 1 entra con permisos de <strong>lectura</strong>: la app mira qué tienes, todavía no toca nada. La app <strong>bloquea</strong> si intentas usar la misma cuenta dos veces: no se puede transferir una cuenta sobre sí misma.</p>
+<button class="primary" id="confirmAccountsBtn" type="button" disabled>Confirmar Cuentas y Continuar</button>
 <p class="hint scope-hint" id="pesadosScopeHint" hidden>Para comparar tus archivos más pesados, vuelve a conectar la Cuenta 2: necesita el permiso de lectura que se añadió en esta versión.</p>
 </section>
 
 <!-- VISTA: TRANSFERIR -->
 <section class="wizard-page view" data-view="transferir" data-step="3" aria-label="Transferir guiado" hidden>
-<p class="eyebrow">PASO 03 · COPIA GUIADA</p><h3>Transfiere, paso a paso</h3><p class="page-lede">Elige una ruta y sigue los pasos. Cada paso se abre en una ventana emergente desde el asistente y se confirma aquí mismo, sin salir del recorrido.</p>
+<p class="eyebrow">PASO 03 · TRANSFERENCIA GUIADA</p><h3>Transfiere, paso a paso</h3><p class="page-lede">Elige una ruta y sigue los pasos. Cada paso se abre en una ventana emergente desde el asistente y se confirma aquí mismo, sin salir del recorrido.</p>
 
 <div class="guide-progress" role="status"><div class="guide-progress-top"><strong id="guideProgressText">0 de 10 pasos</strong><span id="guideRouteText">Ruta Fotos · Paso 1 de 5</span></div><div class="guide-progress-track"><span id="guideProgressBar"></span></div></div>
 
@@ -90,8 +101,6 @@
 <button type="button" class="route-tab active" data-route-tab="fotos" role="tab" aria-selected="true">📷 Fotos · Partner Sharing</button>
 <button type="button" class="route-tab" data-route-tab="drive" role="tab" aria-selected="false">📁 Drive · Carpetas y archivos</button>
 </div>
-
-
 
 <article class="guide-route" id="routeFotos" data-route="fotos">
 <h4>Ruta A · Google Fotos (Partner Sharing)</h4>
@@ -159,7 +168,7 @@
 </div>
 <div class="guide-step" data-step="drive-4" data-url="https://drive.google.com/drive/shared-with-me" data-popup="Drive">
 <input type="checkbox" data-guide="drive-4" aria-label="Paso 4 completado">
-<span class="step-text"><strong>Paso 4 de 5 ·</strong> Recuerda: <strong>«Hacer una copia» sí cuenta contra la cuota de la Cuenta 2</strong> (15 GB gratis). Si copias mucho, la cuenta destino también se puede llenar.</span>
+<span class="step-text"><strong>Paso 4 de 5 ·</strong> Recuerda: <strong>«Hacer una copia» sí cuenta contra la cuota de la Cuenta 2</strong>. Si copias mucho, la cuenta destino también se puede llenar.</span>
 <div class="step-actions"><button class="primary step-open" type="button">Abrir Drive ↗</button><button class="textbutton step-done-before" type="button">Ya lo entendí</button></div>
 <div class="step-return" hidden><p class="return-text">Ventana abierta: revisa tu espacio en Drive y vuelve aquí.</p><div class="return-buttons"><button class="primary step-confirm" type="button">✓ Sí, ya lo revisé</button><button class="outline step-reopen" type="button">Volver a abrir</button></div></div>
 <div class="popup-blocked" hidden><p><strong>La ventana emergente fue bloqueada.</strong> Permite ventanas emergentes para este sitio o pulsa reintentar: el asistente no puede abrir Drive sin tu permiso.</p><button class="outline step-retry" type="button">↻ Volver a intentar</button></div>
@@ -181,7 +190,7 @@
 
 <div class="scan-panel">
 <h4>Medir mi Drive de origen (antes y después)</h4>
-<p>Dexter puede leer los metadatos de Drive de tu cuenta de origen (nombres y tamaños, sin descargar archivos) y sumarlos. Mídelo antes de empezar y otra vez al terminar para comparar. <strong>Solo mide la cuenta de origen</strong>: el escaneo no puede medir la cuenta de destino ni las bibliotecas de Google Fotos.</p>
+<p>Dexter puede leer los metadatos de Drive de tu cuenta de origen (nombres y tamaños, sin descargar archivos) y sumarlos. Mídelo antes de empezar y otra vez al terminar para comparar. La cuota de cada cuenta se mide en Almacenamiento.</p>
 <div class="actiongrid"><button class="outline" id="scanDriveBtn" type="button">Medir mi Drive de origen</button><button class="outline" id="scanSaveBefore" type="button">Guardar como ANTES</button><button class="outline" id="scanSaveAfter" type="button">Guardar como DESPUÉS</button></div>
 <p class="scan-result" id="scanResult" role="status">Aún no hay ninguna medición.</p>
 <p class="scan-compare"><span>Antes: <strong id="scanBefore">—</strong></span><span>Después: <strong id="scanAfter">—</strong></span></p>
@@ -206,7 +215,7 @@
 </div>
 <p class="hint" id="verificationResult">La verificación no se ha ejecutado.</p>
 <button class="outline" id="verifyButton" type="button" disabled>Confirmar mi revisión</button>
-<div class="callout warning"><strong>La confirmación es obligatoria.</strong><p>No se marcará ninguna foto como copia independiente verificada ni se habilitará el borrado automático. Dexter nunca borra tus originales.</p></div>
+<div class="callout warning"><strong>La confirmación es obligatoria.</strong><p>No se declarará ninguna foto como copia verificada. Dexter nunca borra tus originales.</p></div>
 </section>
 
 <!-- VISTA: FINAL -->
@@ -214,6 +223,32 @@
 <div class="finish-mark">✓</div><p class="eyebrow">RECORRIDO COMPLETADO</p><h3>Tu guía Dexter está lista</h3><p class="page-lede">Has llegado al final del recorrido. Puedes volver a revisar las cuentas o abrir Google Fotos para comprobar el estado real del uso compartido.</p><div class="finish-summary"><strong>Estado del asistente</strong><span id="finishState">Guía completada · revisión pendiente de confirmar</span></div><div class="actiongrid"><button class="outline" id="finishSourcePhotos" type="button">Abrir Google Fotos ↗</button><button class="outline" id="restartWizard" type="button">Volver al inicio</button></div></section>
 
 <div class="wizard-nav"><button class="back-button" id="wizardBack" type="button" disabled>← Volver</button><button class="primary next-button" id="wizardNext" type="button">Comenzar <span>→</span></button></div>
+</section>
+
+<!-- ============ VISTA: ALMACENAMIENTO ============ -->
+<section class="panel view" id="view-almacen" data-view="almacen" hidden>
+<p class="eyebrow">ALMACENAMIENTO · CUOTA REAL</p>
+<h2>Almacenamiento</h2>
+<p class="page-lede">Las dos cuentas lado a lado con su cuota de Drive medida por Google. De Fotos no hay cuota por API: ahí solo se cuentan elementos, nunca tamaños.</p>
+<div class="quota-cards" aria-label="Cuota de tus cuentas">
+<article class="quota-card" data-quota-card="source">
+<p class="quota-label">CUENTA 1 · ORIGEN</p>
+<p class="quota-pct" data-quota-pct>Sin medir</p>
+<div class="quota-track"><span data-quota-bar style="width:0%"></span></div>
+<p class="quota-detail" data-quota-detail>Cuenta sin conectar</p>
+<button class="outline quota-measure" type="button" data-quota-measure="source" hidden>Medir ahora</button>
+</article>
+<article class="quota-card dest" data-quota-card="destination">
+<p class="quota-label">CUENTA 2 · DESTINO</p>
+<p class="quota-pct" data-quota-pct>Sin medir</p>
+<div class="quota-track"><span data-quota-bar style="width:0%"></span></div>
+<p class="quota-detail" data-quota-detail>Cuenta sin conectar</p>
+<button class="outline quota-measure" type="button" data-quota-measure="destination" hidden>Medir ahora</button>
+</article>
+</div>
+<div class="actiongrid"><button class="outline" id="measureQuotaBtn" type="button">Medir cuotas ahora</button><button class="outline" type="button" data-go="pesados">Ver mis archivos más pesados →</button></div>
+<p class="hint" id="almacenTotals" role="status">Aún no hay ninguna medición de cuota.</p>
+<p class="hint">La cuota se lee con el permiso de lectura de Drive de cada cuenta. Si una cuenta se conectó antes de esta versión, vuelve a conectarla para activar la medición.</p>
 </section>
 
 <!-- ============ VISTA: PESADOS ============ -->
@@ -287,7 +322,7 @@
 <!-- ============ VISTA: PLANES ============ -->
 <section class="panel pricing view" id="view-planes" data-view="planes" hidden>
  <div class="pricing-head"><p class="eyebrow">DEXTER PREMIUM</p><h2>Elige tu nivel de libertad</h2><p>Más capacidad y herramientas para gestionar tu espacio.</p></div>
- <a class="android-download" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.4.0/dexter-google-lleno-v0.4.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.4.0 · Sin Play Store · Instala y listo</span></a>
+ <a class="android-download web-only" href="https://github.com/stroks15/Dexter-Google-Lleno-Solution/releases/download/v0.5.0/dexter-google-lleno-v0.5.0.apk"><span class="android-download-title">⬇ Descargar app para Android</span><span class="android-download-sub">APK directa · v0.5.0 · Sin Play Store · Instala y listo</span></a>
  <div class="current-plan"><span>Tu plan actual</span><strong id="billingPlan">Plan gratuito</strong><small id="billingUsage">Incluye hasta 2 GB</small></div>
  <div class="plans-grid">
   <article class="plan-card"><span class="plan-kicker">FLEXIBLE</span><h3>Mensual</h3><div class="plan-price">$129 <small>MXN / mes</small></div><ul><li>Funciones Premium sin límite</li><li>Funciones Premium</li><li>Cancela cuando quieras</li></ul><button class="primary" data-plan="premium_monthly">Elegir mensual</button></article>
@@ -301,7 +336,7 @@
 <!-- ============ VISTA: AJUSTES ============ -->
 <section class="panel personalize view" id="view-ajustes" data-view="ajustes" hidden>
 <div class="personalize-head"><div><p class="eyebrow">TU EXPERIENCIA</p><h2>Personaliza Dexter</h2><p>Elige el acento visual y el movimiento de la interfaz.</p></div><span class="personalize-icon">✧</span></div>
-<div class="theme-options" role="group" aria-label="Tema de color"><button class="theme-choice active" data-theme="green" type="button"><i class="swatch green"></i><span>Matrix Green</span></button><button class="theme-choice" data-theme="cyan" type="button"><i class="swatch cyan"></i><span>Cyber Cyan</span></button><button class="theme-choice" data-theme="violet" type="button"><i class="swatch violet"></i><span>Neon Violet</span></button></div>
+<div class="theme-options" role="group" aria-label="Tema de color"><button class="theme-choice active" data-theme="blue" type="button"><i class="swatch blue"></i><span>Azul Dexter</span></button><button class="theme-choice" data-theme="green" type="button"><i class="swatch green"></i><span>Verde</span></button><button class="theme-choice" data-theme="violet" type="button"><i class="swatch violet"></i><span>Violeta</span></button></div>
 <label class="motion-setting"><span><strong>Animaciones y carruseles</strong><small>Movimientos suaves entre etapas</small></span><input id="motionPreference" type="checkbox" checked><b class="switch"></b></label>
 </section>
 
@@ -309,10 +344,10 @@
 <section class="panel view" id="view-analisis" data-view="analisis" hidden>
 <p class="eyebrow">ANÁLISIS DE VIABILIDAD · HONESTO</p><h2>Qué hace Dexter y qué no hace</h2>
 <div class="analysis-grid">
-<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión en el asistente.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) para comparar antes y después.</li><li>Compara los archivos más pesados de las dos cuentas (Drive por tamaño y huella; Fotos por nombre y fecha) y mide cuánto espacio se liberó al volver.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
-<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: no hay copia automática.</li><li>No borra nada de la cuenta de origen, ni de forma automática ni desde la app: la liberación se confirma en las pantallas de Google.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación; la vista Pesados solo compara por nombre y fecha.</li><li>No mide el tamaño de cada foto o video: Google Fotos no da ese dato.</li></ul></article>
+<article><h3>✓ Lo que sí hace</h3><ul><li>Te guía paso a paso para configurar Partner Sharing en Google Fotos y compartir carpetas en Drive.</li><li>Guarda un registro de que iniciaste la configuración y de tu revisión en el asistente.</li><li>Mide los metadatos de Drive de tu cuenta de origen (nombres y tamaños) y la cuota de Drive de las dos cuentas para comparar antes y después.</li><li>Compara los archivos más pesados de las dos cuentas (Drive por tamaño y huella; Fotos por nombre y fecha) y mide cuánto espacio se liberó al volver.</li><li>Gestiona tu plan Premium con Mercado Pago.</li></ul></article>
+<article><h3>✕ Lo que NO hace</h3><ul><li>No copia fotos ni archivos por ti: la transferencia es guiada y la haces tú en las pantallas de Google.</li><li>No borra nada de la cuenta de origen, ni desde la app: la liberación se confirma en las pantallas de Google.</li><li>No puede verificar que las dos bibliotecas de Fotos sean idénticas: Google no ofrece esa comparación; la vista Pesados solo compara por nombre y fecha.</li><li>No mide el tamaño de cada foto o video: Google Fotos no da ese dato.</li></ul></article>
 </div>
-<p class="hint">Para una copia automática y verificada harían falta permisos de lectura en el origen y de escritura en el destino, un trabajador fuera de Vercel que copie archivo por archivo y una verificación por tamaño y hash antes de pensar en borrar. Eso es un proyecto aparte, no esta guía.</p>
+<p class="hint">Para que la app copiara y verificara por sí sola harían falta permisos de lectura en el origen y de escritura en el destino, un trabajador fuera de Vercel que copie archivo por archivo y una verificación por tamaño y hash antes de pensar en borrar. Eso es un proyecto aparte, no esta guía.</p>
 </section>
 
 <section class="panel safety"><span class="safetyicon">✓</span><div><h3>Seguridad primero</h3><p>Dexter te guía paso a paso y solo muestra lo que realmente mide. Tus fotos y archivos se mueven solo cuando tú lo haces en Google; nada se borra solo y la verificación no habilita el borrado de originales.</p></div></section>
@@ -321,12 +356,28 @@
 </div>
 
 <nav class="bottombar" aria-label="Navegación inferior">
-<button type="button" data-go="inicio" class="bottom-item active">⌂<span>Inicio</span></button>
-<button type="button" data-go="cuentas" class="bottom-item">◈<span>Cuentas</span></button>
-<button type="button" data-go="transferir" class="bottom-item">⇄<span>Transferir</span></button>
-<button type="button" data-go="verificar" class="bottom-item">✓<span>Verificar</span></button>
-<button type="button" data-go="planes" class="bottom-item">◆<span>Planes</span></button>
+<button type="button" data-go="inicio" class="bottom-item active">🏠<span>Inicio</span></button>
+<button type="button" data-go="cuentas" class="bottom-item">🔑<span>Cuentas</span></button>
+<button type="button" data-go="almacen" class="bottom-item">🖥️<span>Almacen.</span></button>
+<button type="button" data-go="transferir" class="bottom-item">🚀<span>Transferir</span></button>
+<button type="button" data-go="verificar" class="bottom-item">🛡️<span>Verificar</span></button>
 </nav>
+
+<!-- Modal de bienvenida (primera apertura) -->
+<div class="welcome-modal" id="welcomeModal" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+<div class="welcome-card">
+<button type="button" class="welcome-close" id="welcomeClose" aria-label="Cerrar">✕</button>
+<img src="./dexter-icon.jpg" alt="Dexter" class="welcome-mascot">
+<h2 id="welcomeTitle">¿Para qué sirve esta app?</h2>
+<p class="welcome-lede">Tu Cuenta 1 de Google está llena. Esta app la libera sin que pierdas nada:</p>
+<ul class="welcome-list">
+<li><span class="welcome-icon">📷</span><p><strong>Pasa tus fotos, videos y archivos</strong> de la Cuenta 1 a la Cuenta 2, guiado paso a paso en las pantallas de Google.</p></li>
+<li><span class="welcome-icon">🛡️</span><p><strong>Te ayuda a revisar que todo llegó</strong> antes de tocar la Cuenta 1.</p></li>
+<li><span class="welcome-icon">✓</span><p><strong>Libera espacio solo de lo que ya se ve en la Cuenta 2</strong>, siempre desde Google y con tu confirmación.</p></li>
+</ul>
+<button class="primary" id="welcomeStart" type="button">Entendido, empezar →</button>
+</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js"></script><script src="./billing.js"></script>
 </body></html>
