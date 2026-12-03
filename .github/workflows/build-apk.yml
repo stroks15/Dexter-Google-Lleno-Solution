@@ -2,7 +2,7 @@ name: Build APK Android
 
 on:
   push:
-    branches: [feature/rediseno-apk-v0.4.0]
+    branches: [feature/rediseno-claro-v0.5.0]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -19,8 +19,8 @@ jobs:
     # 7.4.3: no toma la versión de package.json), así que el paso
     # "Fijar versión de la APK" los corrige con sed antes de compilar.
     env:
-      APK_VERSION: "0.4.0"
-      APK_VERSION_CODE: "2"
+      APK_VERSION: "0.5.0"
+      APK_VERSION_CODE: "3"
 
     # El paso "Crear Release" necesita escribir en la release; sin este
     # permiso, softprops/action-gh-release falla con 403 al generar notas.
@@ -68,7 +68,7 @@ jobs:
 
       # `cap add android` genera android/app/build.gradle con versionCode 1
       # y versionName "1.0" fijos (plantilla; no lee package.json). Sin este
-      # paso, la APK v0.4.0 saldría con versionCode 1 igual que la v0.3.0
+      # paso, la APK v0.5.0 saldría con versionCode 1 (el de la plantilla)
       # y el Instalador no detectaría la actualización. `cap sync` no toca
       # build.gradle, así que el parche sobrevive al sync.
       - name: Fijar versión de la APK
